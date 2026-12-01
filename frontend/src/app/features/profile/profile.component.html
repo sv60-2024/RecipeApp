@@ -54,11 +54,33 @@
         <div class="edit-form">
 
           <div class="picture-upload">
-            <label>Profile Picture</label>
+
+            <label for="profilePicture">
+              Profile Picture
+            </label>
+
+            <input
+              id="profilePicture"
+              type="file"
+              accept="image/jpeg,image/png"
+              [disabled]="isUploadingPicture"
+              (change)="onPictureSelected($event)"
+            />
 
             <small>
-              Picture upload will be available in a later update.
+              JPG or PNG, maximum 5 MB.
             </small>
+
+            @if (isUploadingPicture) {
+              <p>Uploading picture...</p>
+            }
+
+            @if (pictureErrorMessage) {
+              <p class="error-message">
+                {{ pictureErrorMessage }}
+              </p>
+            }
+
           </div>
 
           <label for="region">Region</label>
@@ -84,7 +106,9 @@
           ></textarea>
 
           @if (errorMessage) {
-            <p>{{ errorMessage }}</p>
+            <p class="error-message">
+              {{ errorMessage }}
+            </p>
           }
 
           <div class="form-actions">
@@ -92,7 +116,7 @@
             <button
               type="button"
               class="edit-button"
-              [disabled]="isSaving"
+              [disabled]="isSaving || isUploadingPicture"
               (click)="saveChanges()"
             >
               {{ isSaving ? 'Saving...' : 'Save Changes' }}
@@ -101,7 +125,7 @@
             <button
               type="button"
               class="cancel-button"
-              [disabled]="isSaving"
+              [disabled]="isSaving || isUploadingPicture"
               (click)="cancelEditing()"
             >
               Cancel
@@ -120,7 +144,7 @@
 } @else {
 
   @if (errorMessage) {
-    <p>{{ errorMessage }}</p>
+    <p class="error-message">{{ errorMessage }}</p>
   } @else {
     <p>Loading profile...</p>
   }

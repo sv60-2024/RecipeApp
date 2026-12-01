@@ -40,3 +40,6 @@ logs/
 # OPERATING SYSTEM
 .DS_Store
 Thumbs.db
+
+# Uploaded profile pictures
+backend/uploads/

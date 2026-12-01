@@ -15,6 +15,10 @@ export interface UpdateProfileRequest {
   bio: string;
 }
 
+export interface ProfilePictureResponse {
+  profilePictureUrl: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -32,6 +36,7 @@ export class UserProfileService {
     });
   }
 
+  // Prikaz sopstvenog profila
   getMyProfile(): Observable<UserProfile> {
     return this.http.get<UserProfile>(
       `${this.apiUrl}/me`,
@@ -39,6 +44,7 @@ export class UserProfileService {
     );
   }
 
+  // Prikaz profila drugog korisnika
   getUserProfile(username: string): Observable<UserProfile> {
     return this.http.get<UserProfile>(
       `${this.apiUrl}/${encodeURIComponent(username)}`,
@@ -46,6 +52,7 @@ export class UserProfileService {
     );
   }
 
+  // Izmena sopstvenog profila
   updateMyProfile(
     request: UpdateProfileRequest
   ): Observable<UserProfile> {
@@ -53,6 +60,32 @@ export class UserProfileService {
       `${this.apiUrl}/me`,
       request,
       { headers: this.getHeaders() }
+    );
+  }
+
+  // Postavljanje profilne slike
+  uploadProfilePicture(file: File): Observable<ProfilePictureResponse> {
+
+    const formData = new FormData();
+
+    formData.append('file', file);
+
+    return this.http.post<ProfilePictureResponse>(
+      `${this.apiUrl}/me/picture`,
+      formData,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  // Preuzimanje profilne slike
+  getProfilePicture(username: string): Observable<Blob> {
+
+    return this.http.get(
+      `${this.apiUrl}/${encodeURIComponent(username)}/picture`,
+      {
+        headers: this.getHeaders(),
+        responseType: 'blob'
+      }
     );
   }
 }
