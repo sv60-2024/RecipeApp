@@ -1,8 +1,12 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { Router, RouterModule } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { throwError } from 'rxjs';
 
+import { CatalogService } from '../../../core/services/catalog.service';
+import { InMemoryCatalogService } from '../../../core/services/in-memory-catalog.service';
 import { AdminModule } from '../admin.module';
 
 describe('CatalogPage', () => {
@@ -13,8 +17,12 @@ describe('CatalogPage', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [RouterModule.forRoot([]), AdminModule],
-      // Bez animacija dijalog se zatvara odmah, pa test ne mora da čeka.
-      providers: [{ provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }],
+      providers: [
+        // Bez animacija dijalog se zatvara odmah, pa test ne mora da čeka.
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        // Testovi ne zovu pravi backend, nego koriste podatke u memoriji.
+        { provide: CatalogService, useClass: InMemoryCatalogService },
+      ],
     });
     harness = await RouterTestingHarness.create();
   });
@@ -89,5 +97,31 @@ describe('CatalogPage', () => {
     await harness.navigateByUrl('/allergens');
     expect(page().textContent).toContain('Gluten');
     expect(page().textContent).toContain('Opis');
+  });
+
+  it('should show a message when the list cannot be loaded', async () => {
+    vi.spyOn(TestBed.inject(CatalogService), 'getAll').mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 401 })),
+    );
+    await harness.navigateByUrl('/meal-types');
+    expect(page().querySelector('.error')?.textContent).toContain('Lista nije učitana');
+  });
+
+  it('should show a message when the server rejects a change', async () => {
+    vi.spyOn(TestBed.inject(CatalogService), 'delete').mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 409 })),
+    );
+    await harness.navigateByUrl('/meal-types');
+    (page().querySelector('button[aria-label="Obriši"]') as HTMLElement).click();
+    await harness.fixture.whenStable();
+
+    const confirm = Array.from(document.querySelectorAll('mat-dialog-container button')).find(
+      (button) => button.textContent?.trim() === 'Obriši',
+    ) as HTMLElement;
+    confirm.click();
+    await harness.fixture.whenStable();
+
+    expect(page().querySelector('.error')?.textContent).toContain('Nije sačuvano');
+    expect(page().textContent).toContain('Doručak');
   });
 });
