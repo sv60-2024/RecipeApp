@@ -1,208 +1,192 @@
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject, defer, of, Subject, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, Subject, throwError } from 'rxjs';
 import { RecipeService } from '../../core/services/recipe.service';
 import { InventoryService } from '../../core/services/inventory.service';
-import { IngredientAmount } from '../../shared/models/ingredient.model';
-import { RecipeSummary } from '../../shared/models/recipe.model';
+import { HomeSessionService } from '../../core/services/home-session.service';
+import { HomePageResponse } from '../../shared/models/recipe.model';
 import { Home } from './home.component';
 
-describe('Home', () => {
-  const now = new Date();
-  const ratedAt = new Date(now.getFullYear(), now.getMonth() - 1, 15).toISOString();
-  const ingredient: IngredientAmount = { ingredientId: 1, name: 'Flour', quantity: 100, unit: 'g' };
-  const stock: IngredientAmount[] = [{ ...ingredient, quantity: 200 }];
-  const recipes: RecipeSummary[] = [
-    {
-      id: 1,
-      name: 'Lower rated',
-      description: 'Soup',
-      author: 'Andrej',
-      preparationMinutes: 30,
-      servings: 2,
-      ratings: [{ value: 3, ratedAt }],
-      publishedAt: new Date(now.getTime() - 86_400_000).toISOString(),
-      ingredients: [ingredient],
-    },
-    {
-      id: 2,
-      name: 'Highest rated',
-      description: 'Pasta',
-      author: 'Marko',
-      preparationMinutes: 20,
-      servings: 4,
-      ratings: [{ value: 5, ratedAt }],
-      publishedAt: new Date(now.getTime() - 2 * 86_400_000).toISOString(),
-      ingredients: [{ ...ingredient, quantity: 300 }],
-    },
-    {
-      id: 3,
-      name: 'New recipe',
-      description: 'Salad',
-      author: 'Marko',
-      preparationMinutes: 15,
-      servings: 2,
-      ratings: [],
-      publishedAt: now.toISOString(),
-      ingredients: [{ ...ingredient, ingredientId: 2, name: 'Sugar' }],
-    },
-  ];
-  let service: { getRecipes: ReturnType<typeof vi.fn> };
+describe('Home API integration', () => {
+  const response: HomePageResponse = {
+    ratingMonth: '2026-11-01',
+    recipes: [
+      {
+        recipe: {
+          id: 1,
+          name: 'From server',
+          description: 'Soup',
+          author: 'Andrej',
+          preparationMinutes: 20,
+          servings: 2,
+          publishedAt: '2026-11-01T12:00:00Z',
+          ingredients: [],
+        },
+        averageRating: 4.5,
+        ratingCount: 2,
+      },
+    ],
+  };
+  let recipes: { getHomeRecipes: ReturnType<typeof vi.fn> };
   let inventory: { getAvailableIngredients: ReturnType<typeof vi.fn> };
-
+  let session: {
+    token: string | null;
+    username: string | null;
+    login: ReturnType<typeof vi.fn>;
+    logout: ReturnType<typeof vi.fn>;
+  };
   beforeEach(() => {
-    service = { getRecipes: vi.fn(() => of(recipes)) };
-    inventory = { getAvailableIngredients: vi.fn(() => of(stock)) };
+    recipes = { getHomeRecipes: vi.fn(() => of(response)) };
+    inventory = { getAvailableIngredients: vi.fn(() => of([])) };
+    session = { token: null, username: null, login: vi.fn(() => of({})), logout: vi.fn() };
     TestBed.configureTestingModule({
-      imports: [CommonModule],
+      imports: [CommonModule, FormsModule],
       declarations: [Home],
       providers: [
-        { provide: RecipeService, useValue: service },
+        { provide: RecipeService, useValue: recipes },
         { provide: InventoryService, useValue: inventory },
+        { provide: HomeSessionService, useValue: session },
       ],
     });
   });
-
   async function render() {
     const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
     const page: HTMLElement = fixture.nativeElement;
     return {
-      fixture,
       page,
-      names: () => Array.from(page.querySelectorAll('.recipe-card h4'), (h) => h.textContent),
+      fixture,
       select: async (label: string) => {
-        const button = Array.from(page.querySelectorAll('button')).find(
-          (b) => b.textContent?.trim() === label,
-        );
-        expect(button).toBeDefined();
-        button!.click();
+        Array.from(page.querySelectorAll('button'))
+          .find((b) => b.textContent?.trim() === label)!
+          .click();
         await fixture.whenStable();
       },
     };
   }
-
-  it('uses the actual demo sources consistently across all three views', async () => {
-    TestBed.overrideProvider(RecipeService, { useValue: new RecipeService() });
-    TestBed.overrideProvider(InventoryService, { useValue: new InventoryService() });
-    const { names, select } = await render();
-    expect(names()).toEqual(['Apple and cinnamon pancakes', 'Tomato pasta', 'Vegetable risotto']);
-    await select('Latest');
-    expect(names()).toEqual([
-      'Chickpea salad',
-      'Tomato pasta',
-      'Apple and cinnamon pancakes',
-      'Vegetable risotto',
-    ]);
-    await select('Can cook');
-    expect(names()).toEqual(['Chickpea salad', 'Tomato pasta']);
+  it('defaults to Popular and renders the server rating month and score without inventory requests', async () => {
+    const { page } = await render();
+    expect(recipes.getHomeRecipes).toHaveBeenCalledWith('popular');
+    expect(inventory.getAvailableIngredients).not.toHaveBeenCalled();
+    expect(page.textContent).toContain('November 2026');
+    expect(page.textContent).toContain('From server');
+    expect(page.textContent).toContain('4.5 / 5');
   });
-
-  it('keeps popular recipes selected by default and uses previous-month ratings', async () => {
-    const { page, names } = await render();
-    expect(names()).toEqual(['Highest rated', 'Lower rated']);
-    expect(page.querySelector('.recipe-rating')?.textContent).toContain('5.0 / 5');
-    expect(page.querySelector('button[aria-pressed="true"]')?.textContent?.trim()).toBe('Popular');
-  });
-
-  it('switches to newest-first recipes including ones without previous-month ratings, then back', async () => {
-    const { page, names, select } = await render();
-    await select('Latest');
-    expect(names()).toEqual(['New recipe', 'Lower rated', 'Highest rated']);
-    expect(page.querySelector('h3')?.textContent).toContain('Latest recipes');
-    expect(page.querySelector('button[aria-pressed="true"]')?.textContent?.trim()).toBe('Latest');
-    await select('Popular');
-    expect(names()).toEqual(['Highest rated', 'Lower rated']);
-  });
-
-  it('shows only recipes with sufficient stock and exposes stock and required amounts', async () => {
-    const { page, names, select } = await render();
-    await select('Can cook');
-    expect(names()).toEqual(['Lower rated']);
-    expect(page.querySelector('.available-ingredients')?.textContent).toContain('200 g');
-    expect(page.querySelector('.recipe-card')?.textContent).toContain('100 g');
-  });
-
-  it('recomputes matching recipes when available stock changes', async () => {
-    const updates = new BehaviorSubject(stock);
-    inventory.getAvailableIngredients.mockReturnValue(updates);
-    const { fixture, names, select } = await render();
-    await select('Can cook');
-    expect(names()).toEqual(['Lower rated']);
-    updates.next([{ ...ingredient, quantity: 300 }]);
-    await fixture.whenStable();
-    expect(names()).toEqual(['Lower rated', 'Highest rated']);
-    updates.next([]);
-    await fixture.whenStable();
-    expect(names()).toEqual([]);
-  });
-
-  it('does not request inventory until Can cook is selected', async () => {
-    const subscribed = vi.fn(() => of(stock));
-    inventory.getAvailableIngredients.mockReturnValue(defer(subscribed));
+  it('requests each selected API view and only fetches stock for Can cook', async () => {
     const { select } = await render();
     await select('Latest');
-    expect(subscribed).not.toHaveBeenCalled();
+    expect(recipes.getHomeRecipes).toHaveBeenLastCalledWith('latest');
+    expect(inventory.getAvailableIngredients).not.toHaveBeenCalled();
     await select('Can cook');
-    expect(subscribed).toHaveBeenCalledTimes(1);
+    expect(recipes.getHomeRecipes).toHaveBeenLastCalledWith('cookable');
+    expect(inventory.getAvailableIngredients).toHaveBeenCalledTimes(1);
   });
-
-  it('shows a specific empty message for each view', async () => {
-    service.getRecipes.mockReturnValue(of([]));
-    const { page, select } = await render();
-    expect(page.textContent).toContain('No recipes were rated');
-    await select('Latest');
-    expect(page.textContent).toContain('No published recipes');
-    await select('Can cook');
-    expect(page.textContent).toContain('No recipes can be prepared');
-  });
-
-  it('shows empty inventory rather than treating it as all recipes being cookable', async () => {
-    inventory.getAvailableIngredients.mockReturnValue(of([]));
-    const { page, names, select } = await render();
-    await select('Can cook');
-    expect(names()).toEqual([]);
-    expect(page.textContent).toContain('Your ingredient inventory is empty');
-  });
-
-  it('shows loading while waiting for recipe data', async () => {
-    service.getRecipes.mockReturnValue(new Subject<RecipeSummary[]>());
+  it('preserves the order returned by the API', async () => {
+    recipes.getHomeRecipes.mockReturnValue(
+      of({
+        ...response,
+        recipes: [
+          response.recipes[0],
+          {
+            ...response.recipes[0],
+            recipe: { ...response.recipes[0].recipe, id: 2, name: 'Second' },
+            averageRating: 5,
+          },
+        ],
+      }),
+    );
     const { page } = await render();
-    expect(page.querySelector('[role="status"]')?.textContent).toContain('Loading recipes');
+    expect(Array.from(page.querySelectorAll('h4'), (h) => h.textContent)).toEqual([
+      'From server',
+      'Second',
+    ]);
   });
-
-  it('waits for inventory only in Can cook and can return to Latest', async () => {
-    inventory.getAvailableIngredients.mockReturnValue(new Subject<IngredientAmount[]>());
-    const { page, names, select } = await render();
-    await select('Can cook');
-    expect(page.querySelector('[role="status"]')?.textContent).toContain(
-      'Loading recipes and available ingredients',
+  it('shows empty state', async () => {
+    recipes.getHomeRecipes.mockReturnValue(of({ recipes: [], ratingMonth: null }));
+    expect((await render()).page.textContent).toContain('No recipes were rated');
+  });
+  it('shows loading while awaiting API', async () => {
+    recipes.getHomeRecipes.mockReturnValue(new Subject<HomePageResponse>());
+    expect((await render()).page.querySelector('[role="status"]')?.textContent).toContain(
+      'Loading',
     );
-    await select('Latest');
-    expect(names()).toHaveLength(3);
   });
-
-  it('shows a readable error if recipes fail in any view', async () => {
-    service.getRecipes.mockReturnValue(throwError(() => new Error('Unavailable')));
+  it('lets the user retry a network failure', async () => {
+    recipes.getHomeRecipes.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 0 })),
+    );
     const { page, select } = await render();
-    for (const view of ['Popular', 'Latest', 'Can cook']) {
-      await select(view);
-      expect(page.querySelector('[role="alert"]')?.textContent).toContain(
-        'Recipes could not be loaded',
-      );
-    }
+    expect(page.querySelector('[role="alert"]')).not.toBeNull();
+    await select('Try again');
+    expect(page.textContent).toContain('From server');
+  });
+  it('offers sign in on 401 and reloads private data after successful login', async () => {
+    const { page, fixture, select } = await render();
+    recipes.getHomeRecipes.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 401 })),
+    );
+    await select('Can cook');
+    expect(page.querySelector('form')).not.toBeNull();
+    const inputs = page.querySelectorAll('input');
+    inputs[0].value = 'marko';
+    inputs[0].dispatchEvent(new Event('input'));
+    inputs[1].value = 'secret';
+    inputs[1].dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(session.login).toHaveBeenCalledWith('marko', 'secret');
+    expect(page.querySelector('.recipe-card')).not.toBeNull();
+  });
+  it('displays a failed login and clears the password', async () => {
+    const { page, fixture, select } = await render();
+    recipes.getHomeRecipes.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 401 })),
+    );
+    session.login.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
+    await select('Can cook');
+    const inputs = page.querySelectorAll('input');
+    inputs[0].value = 'marko';
+    inputs[0].dispatchEvent(new Event('input'));
+    inputs[1].value = 'bad';
+    inputs[1].dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(page.textContent).toContain('Incorrect username/email or password.');
+    expect(inputs[1].value).toBe('');
+  });
+  it('cancels an unfinished login when leaving the page', async () => {
+    const { page, fixture, select } = await render();
+    const pendingLogin = new Subject();
+    session.login.mockReturnValue(pendingLogin);
+    recipes.getHomeRecipes.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 401 })),
+    );
+    await select('Can cook');
+    const inputs = page.querySelectorAll('input');
+    inputs[0].value = 'marko';
+    inputs[0].dispatchEvent(new Event('input'));
+    inputs[1].value = 'password';
+    inputs[1].dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(pendingLogin.observed).toBe(true);
+    fixture.destroy();
+    expect(pendingLogin.observed).toBe(false);
   });
 
-  it('keeps Popular and Latest usable when inventory loading fails', async () => {
-    inventory.getAvailableIngredients.mockReturnValue(throwError(() => new Error('Unavailable')));
-    const { page, names, select } = await render();
-    expect(names()).toHaveLength(2);
-    await select('Can cook');
-    expect(page.querySelector('[role="alert"]')?.textContent).toContain(
-      'Available ingredients could not be loaded',
+  it('inventory failure does not prevent returning to Latest', async () => {
+    const { page, select } = await render();
+    inventory.getAvailableIngredients.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 500 })),
     );
+    await select('Can cook');
+    expect(page.querySelector('[role="alert"]')).not.toBeNull();
     await select('Latest');
-    expect(names()).toHaveLength(3);
-    expect(page.querySelector('[role="alert"]')).toBeNull();
+    expect(page.querySelector('.recipe-card')).not.toBeNull();
   });
 });

@@ -1,35 +1,18 @@
-import { Component, inject } from '@angular/core';
-import {
-  BehaviorSubject,
-  catchError,
-  combineLatest,
-  map,
-  of,
-  shareReplay,
-  startWith,
-  switchMap,
-} from 'rxjs';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
+import { BehaviorSubject, catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { RecipeService } from '../../core/services/recipe.service';
 import { InventoryService } from '../../core/services/inventory.service';
+import { HomeSessionService } from '../../core/services/home-session.service';
 import { IngredientAmount } from '../../shared/models/ingredient.model';
-import { PopularRecipe, RecipeSummary } from '../../shared/models/recipe.model';
-import { previousMonthStart, selectPopularRecipes } from './popular-recipes';
-import { selectCookableRecipes, selectLatestRecipes } from './recipe-selection';
+import { HomeRecipe, RecipeView } from '../../shared/models/recipe.model';
 
-type RecipeView = 'popular' | 'latest' | 'cookable';
-interface DataState<T> {
-  status: 'loading' | 'ready' | 'error';
-  data: T[];
-}
-interface HomeRecipe {
-  recipe: RecipeSummary;
-  averageRating?: PopularRecipe['averageRating'];
-  ratingCount?: number;
-}
 interface HomeState {
-  status: 'loading' | 'ready' | 'error';
+  status: 'loading' | 'ready' | 'error' | 'unauthorized';
   recipes: HomeRecipe[];
   inventory: IngredientAmount[];
+  ratingMonth?: string | null;
   error?: string;
 }
 
@@ -40,10 +23,16 @@ interface HomeState {
   styleUrl: './home.component.css',
 })
 export class Home {
-  private readonly today = new Date();
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly recipes = inject(RecipeService);
+  private readonly inventory = inject(InventoryService);
+  protected readonly session = inject(HomeSessionService);
   private readonly view$ = new BehaviorSubject<RecipeView>('popular');
   protected selectedView: RecipeView = 'popular';
-  protected readonly ratingMonth = previousMonthStart(this.today);
+  protected usernameOrEmail = '';
+  protected password = '';
+  protected signingIn = false;
+  protected loginError = '';
   protected readonly views: { id: RecipeView; label: string }[] = [
     { id: 'popular', label: 'Popular' },
     { id: 'latest', label: 'Latest' },
@@ -66,71 +55,75 @@ export class Home {
       empty: 'No recipes can be prepared with your available ingredients.',
     },
   };
-
-  private readonly recipes$ = inject(RecipeService)
-    .getRecipes()
-    .pipe(
-      map((data): DataState<RecipeSummary> => ({ status: 'ready', data })),
-      startWith<DataState<RecipeSummary>>({ status: 'loading', data: [] }),
-      catchError(() => of<DataState<RecipeSummary>>({ status: 'error', data: [] })),
-      shareReplay({ bufferSize: 1, refCount: true }),
-    );
-  // Subscribe only in Can cook, so inventory failure/loading never blocks Popular or Latest.
-  private readonly inventory$ = inject(InventoryService)
-    .getAvailableIngredients()
-    .pipe(
-      map((data): DataState<IngredientAmount> => ({ status: 'ready', data })),
-      startWith<DataState<IngredientAmount>>({ status: 'loading', data: [] }),
-      catchError(() => of<DataState<IngredientAmount>>({ status: 'error', data: [] })),
-      shareReplay({ bufferSize: 1, refCount: true }),
-    );
-
   protected readonly state$ = this.view$.pipe(
     switchMap((view) => {
-      if (view !== 'cookable') {
-        return this.recipes$.pipe(
-          map((source): HomeState => ({
-            status: source.status,
+      const request =
+        view === 'cookable'
+          ? forkJoin({
+              page: this.recipes.getHomeRecipes(view),
+              inventory: this.inventory.getAvailableIngredients(),
+            })
+          : this.recipes
+              .getHomeRecipes(view)
+              .pipe(map((page) => ({ page, inventory: [] as IngredientAmount[] })));
+      return request.pipe(
+        map(({ page, inventory }): HomeState => ({
+          status: 'ready',
+          recipes: page.recipes,
+          ratingMonth: page.ratingMonth,
+          inventory,
+        })),
+        startWith<HomeState>({ status: 'loading', recipes: [], inventory: [] }),
+        catchError((error: HttpErrorResponse) =>
+          of<HomeState>({
+            status: error.status === 401 && view === 'cookable' ? 'unauthorized' : 'error',
+            recipes: [],
             inventory: [],
-            error: 'Recipes could not be loaded. Please try again later.',
-            recipes:
-              view === 'popular'
-                ? selectPopularRecipes(source.data, this.today)
-                : selectLatestRecipes(source.data, new Date()).map((recipe) => ({ recipe })),
-          })),
-        );
-      }
-      return combineLatest([this.recipes$, this.inventory$]).pipe(
-        map(([recipes, inventory]): HomeState => {
-          if (recipes.status === 'error' || inventory.status === 'error') {
-            return {
-              status: 'error',
-              recipes: [],
-              inventory: [],
-              error:
-                recipes.status === 'error'
-                  ? 'Recipes could not be loaded. Please try again later.'
-                  : 'Available ingredients could not be loaded. Please try again later.',
-            };
-          }
-          if (recipes.status === 'loading' || inventory.status === 'loading') {
-            return { status: 'loading', recipes: [], inventory: [] };
-          }
-          return {
-            status: 'ready',
-            inventory: inventory.data,
-            recipes: selectCookableRecipes(recipes.data, inventory.data, new Date()).map(
-              (recipe) => ({ recipe }),
-            ),
-          };
-        }),
+            error:
+              error.status === 403
+                ? 'Your account cannot access these ingredients. Please activate your account.'
+                : 'Recipes could not be loaded. Please try again.',
+          }),
+        ),
       );
     }),
   );
-
   protected selectView(view: RecipeView): void {
     if (view === this.selectedView) return;
     this.selectedView = view;
+    this.loginError = '';
     this.view$.next(view);
+  }
+  protected retry(): void {
+    this.view$.next(this.selectedView);
+  }
+  protected signIn(): void {
+    if (this.signingIn || !this.usernameOrEmail.trim() || !this.password) return;
+    this.signingIn = true;
+    this.loginError = '';
+    this.session
+      .login(this.usernameOrEmail.trim(), this.password)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.password = '';
+          this.signingIn = false;
+          this.retry();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.password = '';
+          this.signingIn = false;
+          this.loginError =
+            error.status === 401
+              ? 'Incorrect username/email or password.'
+              : error.status === 403
+                ? 'Activate your account before signing in.'
+                : 'Sign in is unavailable. Please try again.';
+        },
+      });
+  }
+  protected signOut(): void {
+    this.session.logout();
+    this.retry();
   }
 }

@@ -1,10 +1,6 @@
 import { IngredientAmount } from './ingredient.model';
 
-export interface RecipeRating {
-  value: number;
-  ratedAt: string;
-}
-
+export type RecipeView = 'popular' | 'latest' | 'cookable';
 export interface RecipeSummary {
   id: number;
   name: string;
@@ -12,13 +8,15 @@ export interface RecipeSummary {
   author: string;
   preparationMinutes: number;
   servings: number;
-  ratings: RecipeRating[];
   publishedAt: string;
   ingredients: IngredientAmount[];
 }
-
-export interface PopularRecipe {
+export interface HomeRecipe {
   recipe: RecipeSummary;
-  averageRating: number;
+  averageRating: number | null;
   ratingCount: number;
+}
+export interface HomePageResponse {
+  recipes: HomeRecipe[];
+  ratingMonth: string | null;
 }
