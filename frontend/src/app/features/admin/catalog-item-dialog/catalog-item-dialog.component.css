@@ -1,11 +1,151 @@
+
+
+:host {
+  display: block;
+  width: 100%;
+  color: var(--text-main, #26382e);
+}
+
+
+h2[mat-dialog-title] {
+  margin: 0;
+  padding: 24px 28px 16px;
+
+  color: var(--primary-dark, #276d3d);
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+  line-height: 1.4;
+
+  border-bottom: 1px solid var(--border, #dce8de);
+}
+
+
+form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+
 mat-dialog-content {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-width: min(400px, 80vw);
-  padding-top: 8px;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  padding: 26px 28px 18px !important;
+
+  background: #ffffff;
 }
 
+
 mat-form-field {
+  display: block;
   width: 100%;
+  min-width: 0;
+
+  --mdc-outlined-text-field-outline-color: #cadccf;
+  --mdc-outlined-text-field-hover-outline-color: #8ab797;
+  --mdc-outlined-text-field-focus-outline-color: #36824c;
+
+  --mat-form-field-focus-select-arrow-color: #36824c;
+}
+
+
+input[matInput],
+textarea[matInput] {
+  color: var(--text-main, #26382e);
+  font-size: 14px;
+}
+
+
+textarea[matInput] {
+  min-height: 90px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+
+mat-error {
+  color: #b7443c;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+
+mat-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  padding: 18px 28px 24px !important;
+
+  background: #f9fcf9;
+  border-top: 1px solid var(--border, #dce8de);
+}
+
+mat-dialog-actions button {
+  min-width: 110px;
+  min-height: 42px;
+
+  border-radius: 10px;
+  font-weight: 650;
+
+  transition: transform 0.2s ease;
+}
+
+
+mat-dialog-actions button[mat-button] {
+  color: #607168;
+  --mat-button-text-label-text-color: #607168;
+}
+
+mat-dialog-actions button[mat-button]:hover {
+  background: #edf3ee;
+}
+
+
+mat-dialog-actions button[mat-flat-button] {
+  --mat-button-filled-container-color: #36824c;
+  --mat-button-filled-label-text-color: #ffffff;
+  --mat-button-filled-container-shape: 10px;
+
+  box-shadow: 0 4px 12px rgba(54, 130, 76, 0.15);
+}
+
+mat-dialog-actions button[mat-flat-button]:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgba(54, 130, 76, 0.22);
+}
+
+
+@media (max-width: 520px) {
+  h2[mat-dialog-title] {
+    padding: 20px 18px 14px;
+    font-size: 1.3rem;
+  }
+
+  mat-dialog-content {
+    padding: 20px 18px 12px !important;
+  }
+
+  mat-dialog-actions {
+    padding: 16px 18px 20px !important;
+    gap: 8px;
+  }
+
+  mat-dialog-actions button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  mat-dialog-actions button {
+    transition: none;
+  }
 }
