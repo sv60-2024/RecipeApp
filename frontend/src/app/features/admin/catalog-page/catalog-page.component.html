@@ -1,3 +1,7 @@
+@if (errorMessage(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
 <app-data-table
   [columns]="catalog.columns"
   [data]="(items$ | async) ?? []"

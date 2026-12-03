@@ -1,8 +1,136 @@
-p {
-  margin: 0;
+
+:host {
+  display: block;
+  width: 100%;
+  color: var(--text-main, #26382e);
 }
 
+
+
+h2[mat-dialog-title] {
+  margin: 0;
+  padding: 24px 28px 16px;
+
+  color: #a43f38;
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+  line-height: 1.4;
+
+  border-bottom: 1px solid #f0dddd;
+}
+
+
+
+mat-dialog-content {
+  display: block;
+  padding: 24px 28px !important;
+
+  background: #ffffff;
+}
+
+mat-dialog-content p {
+  margin: 0;
+
+  color: var(--text-main, #26382e);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+
+
+mat-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  padding: 18px 28px 24px !important;
+
+  background: #fafbfa;
+  border-top: 1px solid var(--border, #dce8de);
+}
+
+
+mat-dialog-actions button {
+  min-width: 110px;
+  min-height: 42px;
+
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+
+mat-dialog-actions button[mat-button] {
+  color: #607168;
+
+  --mat-button-text-label-text-color: #607168;
+}
+
+mat-dialog-actions button[mat-button]:hover {
+  background: #edf3ee;
+}
+
+
+
 .confirm {
-  --mat-button-filled-container-color: var(--mat-sys-error);
-  --mat-button-filled-label-text-color: var(--mat-sys-on-error);
+  --mat-button-filled-container-color: #c44840;
+  --mat-button-filled-label-text-color: #ffffff;
+  --mat-button-filled-container-shape: 10px;
+
+  color: #ffffff;
+
+  box-shadow: 0 4px 12px rgba(196, 72, 64, 0.16);
+}
+
+.confirm:hover:not(:disabled) {
+  --mat-button-filled-container-color: #a93c35;
+
+  box-shadow: 0 6px 16px rgba(196, 72, 64, 0.24);
+}
+
+.confirm:disabled {
+  opacity: 0.6;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+
+
+@media (max-width: 520px) {
+  h2[mat-dialog-title] {
+    padding: 20px 18px 14px;
+    font-size: 1.3rem;
+  }
+
+  mat-dialog-content {
+    padding: 20px 18px !important;
+  }
+
+  mat-dialog-content p {
+    font-size: 14px;
+  }
+
+  mat-dialog-actions {
+    padding: 16px 18px 20px !important;
+    gap: 8px;
+  }
+
+  mat-dialog-actions button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  mat-dialog-actions button {
+    transition: none;
+  }
 }
