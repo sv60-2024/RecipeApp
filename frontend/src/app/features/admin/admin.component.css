@@ -1,26 +1,140 @@
-.admin {
-  box-sizing: border-box;
+
+:host {
+  display: block;
+  width: 100%;
   max-width: 1150px;
-  margin-top: 24px;
-  padding: 24px;
-  background: #f8faf8;
-  color: #263238;
-  border: 1px solid #e0e9e1;
-  border-radius: 16px;
+  margin: 0 auto;
 }
 
-h2 {
-  margin-top: 0;
-  color: #304538;
+
+.admin {
+  box-sizing: border-box;
+
+  width: 100%;
+  max-width: 1150px;
+
+  margin: 0 auto;
+  padding: 36px;
+
+  background: var(--surface, #ffffff);
+
+  border: 1px solid var(--border, #dce8de);
+  border-radius: 20px;
+
+  box-shadow: var(
+    --shadow,
+    0 6px 24px rgba(32, 68, 43, 0.06)
+  );
+
+  color: var(--text-main, #26382e);
 }
+
+
+
+.admin h2 {
+  margin: 0 0 30px;
+
+  color: var(--primary-dark, #276d3d);
+
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  line-height: 1.3;
+
+  text-align: center;
+}
+
+
+
+.admin nav[mat-tab-nav-bar] {
+  width: 100%;
+
+  margin-bottom: 8px;
+
+  border-bottom: 1px solid var(--border, #dce8de);
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  scrollbar-width: thin;
+}
+
+
+.admin nav[mat-tab-nav-bar] a[mat-tab-link] {
+  min-width: max-content;
+
+  font-weight: 600;
+  font-size: 14px;
+
+  white-space: nowrap;
+}
+
+/* Material active tab indicator */
+
+.admin nav[mat-tab-nav-bar] {
+  --mdc-tab-indicator-active-indicator-color:
+    var(--primary, #36824c);
+
+  --mat-tab-header-active-label-text-color:
+    var(--primary-dark, #276d3d);
+
+  --mat-tab-header-active-focus-label-text-color:
+    var(--primary-dark, #276d3d);
+
+  --mat-tab-header-active-hover-label-text-color:
+    var(--primary-dark, #276d3d);
+}
+
+
 
 mat-tab-nav-panel {
   display: block;
-  padding-top: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding-top: 26px;
 }
 
-@media (max-width: 600px) {
+
+mat-tab-nav-panel app-data-table {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+
+
+@media (max-width: 768px) {
   .admin {
-    padding: 20px 16px;
+    padding: 26px 20px;
+    border-radius: 16px;
+  }
+
+  .admin h2 {
+    margin-bottom: 22px;
+  }
+
+  mat-tab-nav-panel {
+    padding-top: 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin {
+    padding: 22px 14px;
+    border-radius: 14px;
+  }
+
+  .admin h2 {
+    font-size: 1.7rem;
+  }
+
+  .admin nav[mat-tab-nav-bar] a[mat-tab-link] {
+    font-size: 13px;
+  }
+
+  mat-tab-nav-panel {
+    padding-top: 16px;
   }
 }

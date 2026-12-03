@@ -1,25 +1,44 @@
 :host {
   display: block;
+  width: 100%;
+  min-width: 0;
+  color: var(--text-main, #26382e);
 }
 
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 0 16px;
+  gap: 12px 20px;
+  width: 100%;
+  margin-bottom: 18px;
 }
 
 .search {
   width: 100%;
-  max-width: 360px;
+  max-width: 380px;
+
+  --mdc-outlined-text-field-outline-color: #cbded0;
+  --mdc-outlined-text-field-hover-outline-color: #86b795;
+  --mdc-outlined-text-field-focus-outline-color: #36824c;
+  --mat-form-field-focus-select-arrow-color: #36824c;
+}
+
+.search mat-icon {
+  color: var(--primary, #36824c);
 }
 
 .table-card {
-  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   background: #ffffff;
-  border: 1px solid #d3dfd5;
-  border-radius: 12px;
+  border: 1px solid var(--border, #dce8de);
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(32, 68, 43, 0.045);
+
   --mat-table-background-color: #ffffff;
   --mat-paginator-container-background-color: #ffffff;
   --mat-table-header-headline-color: #304538;
@@ -27,20 +46,173 @@
 
 table {
   width: 100%;
-  table-layout: fixed;
+  min-width: 700px;
+  table-layout: auto;
+  border-collapse: collapse;
+}
+
+th.mat-mdc-header-cell {
+  height: 56px;
+  padding: 14px 18px;
+  background: #edf5ee;
+  border-bottom: 1px solid #d5e6d9;
+  color: var(--primary-dark, #276d3d);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.2px;
+}
+
+td.mat-mdc-cell {
+  height: 58px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #eaf0eb;
+  color: var(--text-main, #26382e);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+tr.mat-mdc-row:nth-child(even) {
+  background: #fafcfb;
+}
+
+tr.mat-mdc-row {
+  transition: background-color 0.15s ease;
+}
+
+tr.mat-mdc-row:hover {
+  background: #edf7ef;
+}
+
+tr.mat-mdc-row:last-child td {
+  border-bottom: none;
 }
 
 .mat-column-id {
-  width: 64px;
+  width: 75px;
+  min-width: 75px;
 }
 
 .mat-column-actions {
-  width: 112px;
-  text-align: right;
+  width: 240px;
+  min-width: 240px;
+  max-width: 240px;
+  text-align: center;
+}
+
+td.mat-column-actions {
+  white-space: nowrap;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  width: 100%;
+  min-width: 210px;
+  white-space: nowrap;
+}
+
+td.mat-column-actions button.action-edit,
+td.mat-column-actions button.action-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 100px;
+  min-width: 100px;
+  height: 40px;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: 9px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+td.mat-column-actions button.action-edit {
+  background: #eaf4ec;
+  color: #276d3d;
+}
+
+td.mat-column-actions button.action-edit:hover {
+  background: #d3e9d8;
+}
+
+td.mat-column-actions button.action-delete {
+  background: #fff0ee;
+  color: #b7443c;
+}
+
+td.mat-column-actions button.action-delete:hover {
+  background: #fbdad6;
 }
 
 .no-data {
-  padding: 24px 16px;
+  padding: 36px 20px !important;
+  background: #fafcfb;
+  color: var(--text-muted, #64756a);
+  font-size: 14px;
   text-align: center;
-  color: var(--mat-sys-on-surface-variant);
+}
+
+mat-paginator {
+  display: block;
+  width: 100%;
+  border-top: 1px solid var(--border, #dce8de);
+  background: #ffffff;
+  color: var(--text-muted, #64756a);
+
+  --mat-paginator-container-background-color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .toolbar {
+    gap: 8px;
+  }
+
+  .search {
+    max-width: 100%;
+  }
+
+  th.mat-mdc-header-cell,
+  td.mat-mdc-cell {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .table-card {
+    border-radius: 10px;
+  }
+
+  th.mat-mdc-header-cell {
+    font-size: 12px;
+  }
+
+  td.mat-mdc-cell {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  tr.mat-mdc-row,
+  td.mat-column-actions button {
+    transition: none;
+  }
 }
