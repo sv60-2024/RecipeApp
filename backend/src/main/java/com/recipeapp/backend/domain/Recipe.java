@@ -36,6 +36,10 @@ public class Recipe {
     @OrderBy("id ASC")
     private List<RecipeIngredient> ingredients = new ArrayList<>();
 
+    // Opciono poreklo recepta (država, region, grad i koordinate za mapu).
+    @Embedded
+    private RecipeOrigin origin;
+
     protected Recipe() {
     }
 
@@ -83,5 +87,13 @@ public class Recipe {
 
     public List<RecipeIngredient> getIngredients() {
         return ingredients;
+    }
+
+    public RecipeOrigin getOrigin() {
+        return origin;
+    }
+
+    public void setOrigin(RecipeOrigin origin) {
+        this.origin = origin;
     }
 }
