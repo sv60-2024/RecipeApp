@@ -1,0 +1,43 @@
+<h2 mat-dialog-title>Poreklo: {{ data.recipeName }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    <p class="hint">
+      Sva polja su opciona. Navedi mesto sa kojim povezuješ recept; ako ostaviš sva polja prazna,
+      poreklo se uklanja.
+    </p>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Država</mat-label>
+      <input matInput formControlName="country" cdkFocusInitial />
+      @if (form.controls.country.hasError('maxlength')) {
+        <mat-error>Najviše 100 znakova.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Region</mat-label>
+      <input matInput formControlName="region" />
+      @if (form.controls.region.hasError('maxlength')) {
+        <mat-error>Najviše 100 znakova.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Grad</mat-label>
+      <input matInput formControlName="city" />
+      @if (form.controls.city.hasError('maxlength')) {
+        <mat-error>Najviše 100 znakova.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Otkaži</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">Sačuvaj</button>
+  </mat-dialog-actions>
+</form>

@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { of, throwError } from 'rxjs';
 
 import { RecipeMapService } from '../../core/services/recipe-map.service';
+import { RecipeOriginDialog } from '../../shared/components/recipe-origin-dialog/recipe-origin-dialog.component';
 import { MapRecipe } from '../../shared/models/map-recipe.model';
 import { RecipeMap } from './map.component';
 import { MapModule } from './map.module';
@@ -85,5 +87,30 @@ describe('RecipeMap', () => {
     await fixture.whenStable();
     expect(page().querySelector('.message')?.textContent).toContain('nisu učitani');
     expect(page().querySelectorAll('.recipe-marker').length).toBe(0);
+  });
+
+  it('should let the author open the origin form for own recipes only', () => {
+    // Token sa korisnikom "marko" (polje sub), kao posle prijave.
+    sessionStorage.setItem('auth_token', `x.${btoa(JSON.stringify({ sub: 'marko' }))}.y`);
+    const open = vi
+      .spyOn(TestBed.inject(MatDialog), 'open')
+      .mockReturnValue({ afterClosed: () => of(undefined) } as never);
+    getRecipes.mockReturnValue(
+      of([
+        recipe(1, 'Gibanica', 45.25, 19.84),
+        { ...recipe(2, 'Sarma', 45.25, 19.84), author: 'ana' },
+      ]),
+    );
+    (page().querySelectorAll('mat-button-toggle button')[1] as HTMLElement).click();
+    (page().querySelector('.recipe-marker') as HTMLElement).click();
+
+    const buttons = page().querySelectorAll('.recipe-popup .origin-button');
+    expect(buttons.length).toBe(1);
+    (buttons[0] as HTMLElement).click();
+    expect(open).toHaveBeenCalledWith(RecipeOriginDialog, {
+      data: { recipeId: 1, recipeName: 'Gibanica' },
+      width: '480px',
+    });
+    sessionStorage.removeItem('auth_token');
   });
 });
