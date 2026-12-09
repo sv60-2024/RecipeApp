@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  color: var(--text-main, #26382e);
+}
+
+h2[mat-dialog-title] {
+  margin: 0;
+  padding: 24px 28px 16px;
+  color: var(--primary-dark, #276d3d);
+  font-size: 1.4rem;
+  font-weight: 750;
+  border-bottom: 1px solid var(--border, #dce8de);
+}
+
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 28px 12px !important;
+}
+
+.hint {
+  margin: 0 0 12px;
+  color: var(--text-muted, #64756a);
+  font-size: 14px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--mat-sys-on-error-container);
+  background: var(--mat-sys-error-container);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+mat-dialog-actions {
+  gap: 12px;
+  padding: 16px 28px 22px !important;
+  background: #f9fcf9;
+  border-top: 1px solid var(--border, #dce8de);
+}
+
+mat-dialog-actions button {
+  min-width: 110px;
+  border-radius: 10px;
+  font-weight: 650;
+}
