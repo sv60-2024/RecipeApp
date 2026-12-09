@@ -1,5 +1,26 @@
 <section class="map-page">
   <h2>Mapa recepata</h2>
 
+  <div class="toolbar">
+    <mat-button-toggle-group
+      [value]="mode()"
+      (change)="changeMode($event.value)"
+      aria-label="Način prikaza recepata na mapi"
+    >
+      @for (option of modes; track option.value) {
+        <mat-button-toggle [value]="option.value">{{ option.label }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <p class="note">
+      Lokacija pokazuje mesto sa kojim je autor povezao recept ili region iz kog je autor. Ona nije
+      dokaz jednog „zvaničnog” porekla jela.
+    </p>
+  </div>
+
+  @if (message(); as text) {
+    <p class="message" role="status">{{ text }}</p>
+  }
+
   <div #mapContainer class="map"></div>
 </section>
