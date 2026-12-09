@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -43,7 +44,9 @@ public class GeocodingService {
                 .build();
     }
 
-    @Transactional
+    // Svoja transakcija: rezultat se čuva i kad pozivalac posle odustane ili prijavi grešku,
+    // a greška ovde ne kvari transakciju pozivaoca.
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Optional<Coordinates> geocode(String place) {
 
         String query = normalize(place);
