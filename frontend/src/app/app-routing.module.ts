@@ -13,6 +13,10 @@ const routes: Routes = [
     loadChildren: () => import('./features/profile/profile.module').then((m) => m.ProfileModule),
   },
   {
+    path: 'map',
+    loadChildren: () => import('./features/map/map.module').then((m) => m.MapModule),
+  },
+  {
     path: 'admin',
     canMatch: [adminGuard],
     loadChildren: () => import('./features/admin/admin.module').then((m) => m.AdminModule),
