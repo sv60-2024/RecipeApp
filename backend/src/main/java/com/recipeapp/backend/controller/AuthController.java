@@ -49,4 +49,14 @@ public class AuthController {
 
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/check-availability")
+    public ResponseEntity<Boolean> checkAvailability(
+            @RequestParam String field,
+            @RequestParam String value) {
+
+        boolean available = authService.isAvailable(field, value);
+
+        return ResponseEntity.ok(available);
+    }
 }

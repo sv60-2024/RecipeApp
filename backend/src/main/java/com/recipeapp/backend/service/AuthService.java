@@ -143,4 +143,23 @@ public class AuthService {
                 user.getRole().name()
         );
     }
+
+    public boolean isAvailable(String field, String value) {
+
+        if (value == null || value.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Value is required"
+            );
+        }
+
+        return switch (field) {
+            case "username" -> !userRepository.existsByUsername(value);
+            case "email" -> !userRepository.existsByEmail(value);
+            default -> throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid field"
+            );
+        };
+    }
 }

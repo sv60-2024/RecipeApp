@@ -9,6 +9,10 @@ const routes: Routes = [
     loadChildren: () => import('./features/home/home.module').then((m) => m.HomeModule),
   },
   {
+    path: 'register',
+    loadChildren: () => import('./features/register/register.module').then((m) => m.RegisterModule),
+  },
+  {
     path: 'profile',
     loadChildren: () => import('./features/profile/profile.module').then((m) => m.ProfileModule),
   },
