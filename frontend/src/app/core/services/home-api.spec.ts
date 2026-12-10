@@ -52,4 +52,38 @@ describe('Home HTTP services', () => {
     expect(session.token).toBeNull();
     expect(session.username).toBeNull();
   });
+
+  it('uses authenticated catalog and inventory endpoints for personal entries', () => {
+    sessionStorage.setItem('auth_token', 'token');
+    const inventory = TestBed.inject(InventoryService);
+    const api = 'http://localhost:8080/api';
+    const entry = { ingredientId: 3, brand: null, quantity: null, unit: null, expiresOn: null };
+
+    inventory.searchIngredients('milk').subscribe();
+    const search = http.expectOne(`${api}/ingredients?name=milk`);
+    expect(search.request.headers.get('Authorization')).toBe('Bearer token');
+    search.flush([{ id: 3, name: 'Milk' }]);
+
+    inventory.listEntries().subscribe();
+    const list = http.expectOne({ method: 'GET', url: `${api}/inventory` });
+    expect(list.request.headers.get('Authorization')).toBe('Bearer token');
+    list.flush([]);
+
+    inventory.addEntry(entry).subscribe();
+    const add = http.expectOne({ method: 'POST', url: `${api}/inventory` });
+    expect(add.request.headers.get('Authorization')).toBe('Bearer token');
+    expect(add.request.body).toEqual(entry);
+    add.flush({ id: 4 });
+
+    inventory.updateEntry(4, { ...entry, brand: 'Dairy' }).subscribe();
+    const update = http.expectOne({ method: 'PUT', url: `${api}/inventory/4` });
+    expect(update.request.headers.get('Authorization')).toBe('Bearer token');
+    expect(update.request.body.brand).toBe('Dairy');
+    update.flush({ id: 4 });
+
+    inventory.deleteEntry(4).subscribe();
+    const remove = http.expectOne({ method: 'DELETE', url: `${api}/inventory/4` });
+    expect(remove.request.headers.get('Authorization')).toBe('Bearer token');
+    remove.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });

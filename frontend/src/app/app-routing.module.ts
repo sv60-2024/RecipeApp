@@ -1,6 +1,7 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { NgModule, inject } from '@angular/core';
+import { Router, RouterModule, Routes } from '@angular/router';
 import { adminGuard } from './core/auth/admin.guard';
+import { HomeSessionService } from './core/services/home-session.service';
 
 const routes: Routes = [
   {
@@ -32,6 +33,11 @@ const routes: Routes = [
     path: 'map',
     loadChildren: () =>
       import('./features/map/map.module').then((m) => m.MapModule)
+  },
+  {
+    path: 'inventory',
+    canActivate: [() => !!inject(HomeSessionService).token || inject(Router).createUrlTree(['/login'])],
+    loadComponent: () => import('./features/inventory/inventory.component').then(m => m.InventoryComponent)
   },
   {
     path: 'admin',
