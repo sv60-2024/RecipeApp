@@ -19,11 +19,12 @@ public class InventoryEntry {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Ingredient ingredient;
 
-    @Column(nullable = false, precision = 19, scale = 6)
+    private String brand;
+
+    @Column(precision = 19, scale = 6)
     private BigDecimal quantity;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private QuantityUnit unit;
     private LocalDate expiresOn;
 
@@ -32,11 +33,33 @@ public class InventoryEntry {
 
     public InventoryEntry(User user, Ingredient ingredient, BigDecimal quantity,
                           QuantityUnit unit, LocalDate expiresOn) {
+        this(user, ingredient, null, quantity, unit, expiresOn);
+    }
+
+    public InventoryEntry(User user, Ingredient ingredient, String brand, BigDecimal quantity,
+                          QuantityUnit unit, LocalDate expiresOn) {
         this.user = user;
+        update(ingredient, brand, quantity, unit, expiresOn);
+    }
+
+    public void update(Ingredient ingredient, String brand, BigDecimal quantity, QuantityUnit unit, LocalDate expiresOn) {
         this.ingredient = ingredient;
+        this.brand = brand == null || brand.isBlank() ? null : brand.trim();
         this.quantity = quantity;
         this.unit = unit;
         this.expiresOn = expiresOn;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getBrand() {
+        return brand;
+    }
+
+    public LocalDate getExpiresOn() {
+        return expiresOn;
     }
 
     public Ingredient getIngredient() {
