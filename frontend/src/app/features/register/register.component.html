@@ -1,0 +1,196 @@
+<div class="register-page">
+  <div class="register-card">
+
+    <h1>Create Account</h1>
+
+    <p class="register-subtitle">
+      Join RecipeApp and discover new recipes!
+    </p>
+
+    <!-- SUCCESS MESSAGE -->
+    <div
+      class="success-message"
+      role="status"
+      *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div
+      class="error-message"
+      role="alert"
+      *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+      <!-- USERNAME -->
+      <div class="form-group">
+
+        <label for="username">Username</label>
+
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="Enter your username"
+          autocomplete="username"
+        />
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('username')?.touched &&
+                 registerForm.get('username')?.hasError('required')">
+          Username is required.
+        </small>
+
+        <small
+          class="checking"
+          *ngIf="registerForm.get('username')?.pending">
+          Checking username availability...
+        </small>
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('username')?.touched &&
+                 registerForm.get('username')?.hasError('alreadyTaken')">
+          Username is already taken.
+        </small>
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('username')?.touched &&
+                 registerForm.get('username')?.hasError('availabilityCheckFailed')">
+          Unable to check username availability. Please try again.
+        </small>
+
+      </div>
+
+      <!-- EMAIL -->
+      <div class="form-group">
+
+        <label for="email">Email</label>
+
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+        />
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('email')?.touched &&
+                 registerForm.get('email')?.hasError('required')">
+          Email is required.
+        </small>
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('email')?.touched &&
+                 registerForm.get('email')?.hasError('email')">
+          Please enter a valid email address.
+        </small>
+
+        <small
+          class="checking"
+          *ngIf="registerForm.get('email')?.pending">
+          Checking email availability...
+        </small>
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('email')?.touched &&
+                 registerForm.get('email')?.hasError('alreadyTaken')">
+          Email is already registered.
+        </small>
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('email')?.touched &&
+                 registerForm.get('email')?.hasError('availabilityCheckFailed')">
+          Unable to check email availability. Please try again.
+        </small>
+
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="form-group">
+
+        <label for="password">Password</label>
+
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Enter your password"
+          autocomplete="new-password"
+        />
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('password')?.touched &&
+                 registerForm.get('password')?.hasError('required')">
+          Password is required.
+        </small>
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('password')?.touched &&
+                 registerForm.get('password')?.hasError('minlength')">
+          Password must contain at least 8 characters.
+        </small>
+
+      </div>
+
+      <!-- CONFIRM PASSWORD -->
+      <div class="form-group">
+
+        <label for="confirmPassword">Confirm Password</label>
+
+        <input
+          id="confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="Confirm your password"
+          autocomplete="new-password"
+        />
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('confirmPassword')?.touched &&
+                 registerForm.get('confirmPassword')?.hasError('required')">
+          Please confirm your password.
+        </small>
+
+        <small
+          class="error"
+          *ngIf="registerForm.get('confirmPassword')?.touched &&
+                 registerForm.hasError('passwordMismatch')">
+          Passwords do not match.
+        </small>
+
+      </div>
+
+      <!-- REGISTER BUTTON -->
+      <button
+        type="submit"
+        class="register-button"
+        [disabled]="registerForm.invalid || registerForm.pending || isSubmitting">
+
+        {{ isSubmitting ? 'Registering...' : 'Register' }}
+
+      </button>
+
+    </form>
+
+    <!-- LOGIN LINK -->
+    <p class="login-link">
+      Already have an account?
+      <a routerLink="/home">Sign In</a>
+    </p>
+
+  </div>
+</div>
