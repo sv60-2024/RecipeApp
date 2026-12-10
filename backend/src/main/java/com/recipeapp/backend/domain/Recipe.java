@@ -36,7 +36,6 @@ public class Recipe {
     @OrderBy("id ASC")
     private List<RecipeIngredient> ingredients = new ArrayList<>();
 
-    // Opciono poreklo recepta (država, region, grad i koordinate za mapu).
     @Embedded
     private RecipeOrigin origin;
 
@@ -57,6 +56,10 @@ public class Recipe {
         ingredients.add(new RecipeIngredient(this, ingredient, quantity, unit));
     }
 
+    public void clearIngredients() {
+        ingredients.clear();
+    }
+
     public Long getId() {
         return id;
     }
@@ -65,8 +68,16 @@ public class Recipe {
         return name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public String getDescription() {
         return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public User getAuthor() {
@@ -77,8 +88,16 @@ public class Recipe {
         return preparationMinutes;
     }
 
+    public void setPreparationMinutes(int preparationMinutes) {
+        this.preparationMinutes = preparationMinutes;
+    }
+
     public int getServings() {
         return servings;
+    }
+
+    public void setServings(int servings) {
+        this.servings = servings;
     }
 
     public Instant getPublishedAt() {
