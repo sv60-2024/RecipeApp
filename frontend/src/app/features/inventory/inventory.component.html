@@ -1,0 +1,97 @@
+<section class="inventory">
+  <h1>My ingredients</h1>
+
+  @if (loading()) {
+    <p role="status">Loading your ingredients…</p>
+  } @else if (loadFailed()) {
+    <p role="alert">Your ingredients could not be loaded.</p>
+    <button type="button" (click)="loadInventory()">Try again</button>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" class="inventory-form">
+      <fieldset [disabled]="saving()">
+        <legend>{{ editingId() === null ? 'Add ingredient' : 'Edit ingredient' }}</legend>
+
+        <label class="ingredient-field">
+          Ingredient
+          <input formControlName="ingredient" [matAutocomplete]="catalog" autocomplete="off"
+                 aria-required="true" placeholder="Search by name">
+          <mat-autocomplete #catalog="matAutocomplete" [displayWith]="displayIngredient">
+            @if (matches$ | async; as matches) {
+              @for (ingredient of matches.ingredients; track ingredient.id) {
+                <mat-option [value]="ingredient">{{ ingredient.name }}</mat-option>
+              } @empty {
+                <mat-option disabled>{{ matches.failed ? 'Search unavailable' : 'No matching ingredients' }}</mat-option>
+              }
+            } @else {
+              <mat-option disabled>Loading ingredients…</mat-option>
+            }
+          </mat-autocomplete>
+          @if (form.controls.ingredient.touched && form.controls.ingredient.invalid) {
+            <span class="field-error">Select an ingredient from the list.</span>
+          }
+        </label>
+
+        <label>
+          Brand
+          <input formControlName="brand" maxlength="255">
+        </label>
+        <label>
+          Quantity
+          <input formControlName="quantity" type="number" min="0.000001" max="9999999999999" step="0.000001">
+          @if (form.controls.quantity.touched && form.controls.quantity.invalid) {
+            <span class="field-error">Enter a positive quantity with up to six decimal places.</span>
+          }
+        </label>
+        <label>
+          Unit
+          <select formControlName="unit">
+            <option [ngValue]="null">Select unit</option>
+            @for (unit of unitOptions; track unit[0]) {
+              <option [value]="unit[0]">{{ unit[1] }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Expiry date
+          <input formControlName="expiresOn" type="date">
+        </label>
+
+        <div class="actions">
+          <button class="primary" type="submit">{{ editingId() === null ? 'Add' : 'Save' }}</button>
+          @if (editingId() !== null) {
+            <button type="button" (click)="resetForm()">Cancel</button>
+          }
+        </div>
+      </fieldset>
+    </form>
+
+    @if (error()) {
+      <p class="field-error" role="alert">{{ error() }}</p>
+    }
+
+    @if (entries().length) {
+      <ul class="entry-list">
+        @for (entry of entries(); track entry.id) {
+          <li>
+            <div>
+              <strong>{{ entry.ingredient.name }}</strong>
+              @if (entry.brand) { <span>{{ entry.brand }}</span> }
+              @if (entry.quantity !== null || entry.unit) {
+                <span>{{ entry.quantity }} {{ entry.unit ? units[entry.unit] : '' }}</span>
+              }
+              @if (entry.expiresOn) { <span>Expires {{ entry.expiresOn }}</span> }
+            </div>
+            <div class="actions">
+              <button type="button" [disabled]="saving()" (click)="edit(entry)"
+                      [attr.aria-label]="'Edit ' + entry.ingredient.name">Edit</button>
+              <button type="button" [disabled]="saving()" (click)="remove(entry)"
+                      [attr.aria-label]="'Remove ' + entry.ingredient.name">Remove</button>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>Your inventory is empty.</p>
+    }
+  }
+</section>
