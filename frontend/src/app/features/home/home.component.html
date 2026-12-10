@@ -16,59 +16,50 @@
 
 <section id="home-recipes" aria-labelledby="recipes-heading">
   <h3 id="recipes-heading">{{ viewCopy[selectedView].title }}</h3>
+
   @switch (selectedView) {
     @case ('popular') {
       <p>Highest average ratings in the previous calendar month.</p>
     }
+
     @case ('latest') {
       <p>Recently published recipes, newest first.</p>
     }
+
     @case ('cookable') {
       <p>
-        Recipes for which you have every ingredient in sufficient quantity, for the listed servings.
+        Recipes for which you have every ingredient in sufficient quantity,
+        for the listed servings.
       </p>
     }
   }
 
   @if (state$ | async; as state) {
+
     @if (selectedView === 'popular' && state.ratingMonth) {
       <p>Rating period: {{ state.ratingMonth | date: 'MMMM yyyy' }}.</p>
     }
-    @if (session.token) {
-      <p class="home-session">
-        Signed in{{ session.username ? ' as ' + session.username : '' }}.
-        <button type="button" (click)="signOut()">Sign out</button>
-      </p>
-    }
+
     @switch (state.status) {
+
       @case ('unauthorized') {
-        <form class="home-login" (ngSubmit)="signIn()">
-          <p>Sign in to see recipes you can cook from your own ingredients.</p>
-          <label for="home-username">Username or email</label>
-          <input
-            id="home-username"
-            name="username"
-            autocomplete="username"
-            required
-            [(ngModel)]="usernameOrEmail"
-          />
-          <label for="home-password">Password</label>
-          <input
-            id="home-password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            required
-            [(ngModel)]="password"
-          />
-          <button type="submit" [disabled]="signingIn || !usernameOrEmail.trim() || !password">
-            {{ signingIn ? 'Signing in…' : 'Sign in' }}
-          </button>
-          @if (loginError) {
-            <p role="alert">{{ loginError }}</p>
-          }
-        </form>
+        <div class="home-login">
+          <p>
+            Sign in to discover recipes you can cook
+            using ingredients from your inventory.
+          </p>
+
+          <a routerLink="/login">
+            Go to Login
+          </a>
+
+          <p>
+            Don't have an account?
+            <a routerLink="/register">Register here</a>
+          </p>
+        </div>
       }
+
       @case ('loading') {
         <p role="status">
           {{
@@ -78,18 +69,28 @@
           }}
         </p>
       }
+
       @case ('error') {
         <p role="alert">{{ state.error }}</p>
-        <button type="button" (click)="retry()">Try again</button>
+
+        <button type="button" (click)="retry()">
+          Try again
+        </button>
       }
+
       @case ('ready') {
+
         @if (selectedView === 'cookable') {
           <details class="available-ingredients">
-            <summary>Available ingredients ({{ state.inventory.length }})</summary>
+            <summary>
+              Available ingredients ({{ state.inventory.length }})
+            </summary>
+
             <ul>
               @for (ingredient of state.inventory; track $index) {
                 <li>
-                  {{ ingredient.name }}: {{ ingredient.quantity | number: '1.0-3' }}
+                  {{ ingredient.name }}:
+                  {{ ingredient.quantity | number: '1.0-3' }}
                   {{ ingredient.unit }}
                 </li>
               } @empty {
@@ -98,24 +99,45 @@
             </ul>
           </details>
         }
-        <ul class="recipe-list" [attr.aria-label]="viewCopy[selectedView].list">
+
+        <ul
+          class="recipe-list"
+          [attr.aria-label]="viewCopy[selectedView].list"
+        >
           @for (item of state.recipes; track item.recipe.id) {
             <li>
-              <article class="recipe-card" [attr.aria-labelledby]="'recipe-' + item.recipe.id">
-                <h4 [id]="'recipe-' + item.recipe.id">{{ item.recipe.name }}</h4>
+              <article
+                class="recipe-card"
+                [attr.aria-labelledby]="'recipe-' + item.recipe.id"
+              >
+                <h4 [id]="'recipe-' + item.recipe.id">
+                  {{ item.recipe.name }}
+                </h4>
+
                 <p>{{ item.recipe.description }}</p>
-                <p><strong>By:</strong> {{ item.recipe.author }}</p>
-                <p class="recipe-meta">
-                  <span
-                    ><strong>Preparation:</strong> {{ item.recipe.preparationMinutes }} min</span
-                  >
-                  <span><strong>Servings:</strong> {{ item.recipe.servings }}</span>
+
+                <p>
+                  <strong>By:</strong>
+                  {{ item.recipe.author }}
                 </p>
+
+                <p class="recipe-meta">
+                  <span>
+                    <strong>Preparation:</strong>
+                    {{ item.recipe.preparationMinutes }} min
+                  </span>
+
+                  <span>
+                    <strong>Servings:</strong>
+                    {{ item.recipe.servings }}
+                  </span>
+                </p>
+
                 @if (selectedView === 'popular') {
                   <p class="recipe-rating">
-                    <strong>Rating:</strong> {{ item.averageRating | number: '1.1-2' }} / 5 ({{
-                      item.ratingCount
-                    }}
+                    <strong>Rating:</strong>
+                    {{ item.averageRating | number: '1.1-2' }} / 5
+                    ({{ item.ratingCount }}
                     {{ item.ratingCount === 1 ? 'rating' : 'ratings' }})
                   </p>
                 } @else {
@@ -124,12 +146,15 @@
                     {{ item.recipe.publishedAt | date: 'MMM d, y, HH:mm' }}
                   </p>
                 }
+
                 @if (selectedView === 'cookable') {
                   <p><strong>Required ingredients:</strong></p>
+
                   <ul>
                     @for (ingredient of item.recipe.ingredients; track $index) {
                       <li>
-                        {{ ingredient.name }}: {{ ingredient.quantity | number: '1.0-3' }}
+                        {{ ingredient.name }}:
+                        {{ ingredient.quantity | number: '1.0-3' }}
                         {{ ingredient.unit }}
                       </li>
                     }
@@ -138,7 +163,9 @@
               </article>
             </li>
           } @empty {
-            <li class="empty-state" role="status">{{ viewCopy[selectedView].empty }}</li>
+            <li class="empty-state" role="status">
+              {{ viewCopy[selectedView].empty }}
+            </li>
           }
         </ul>
       }

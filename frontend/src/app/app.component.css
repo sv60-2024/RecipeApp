@@ -1,4 +1,3 @@
-
 .app-header {
   width: 100%;
   background: #ffffff;
@@ -7,7 +6,6 @@
   position: relative;
   z-index: 10;
 }
-
 
 .header-content {
   width: 100%;
@@ -22,18 +20,15 @@
   gap: 32px;
 }
 
-
 .app-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-
   color: var(--primary-dark);
   font-size: 24px;
   font-weight: 750;
   letter-spacing: -0.7px;
   white-space: nowrap;
-
   transition: opacity 0.2s ease;
 }
 
@@ -46,15 +41,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   width: 42px;
   height: 42px;
-
   background: var(--primary-light);
   border-radius: 12px;
   font-size: 23px;
 }
-
 
 .app-nav {
   display: flex;
@@ -64,32 +56,33 @@
   gap: 8px;
 }
 
-.app-nav a {
+.app-nav a,
+.logout-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   min-height: 42px;
   padding: 10px 20px;
-
   color: var(--text-muted);
   background: transparent;
+  border: none;
   border-radius: 10px;
-
+  font-family: inherit;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
-
+  text-decoration: none;
+  cursor: pointer;
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
 }
 
-.app-nav a:hover {
+.app-nav a:hover,
+.logout-button:hover {
   color: var(--primary-dark);
   background: var(--primary-light);
 }
-
 
 .app-nav a.active {
   color: #ffffff;
@@ -101,17 +94,37 @@
   background: var(--primary-dark);
 }
 
-/* Main page area */
+.app-nav a.register-nav-button {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.app-nav a.register-nav-button:hover {
+  background: var(--primary-dark);
+  color: #ffffff;
+}
+
+.app-nav a.register-nav-button.active {
+  background: var(--primary-dark);
+  color: #ffffff;
+}
+
+.logout-button {
+  color: #b42318;
+}
+
+.logout-button:hover {
+  color: #b42318;
+  background: #fdeaea;
+}
 
 .app-main {
   width: 100%;
   max-width: 1240px;
   min-height: calc(100vh - 76px);
-
   margin: 0 auto;
   padding: 36px 32px 60px;
 }
-
 
 @media (max-width: 768px) {
   .header-content {
@@ -129,7 +142,8 @@
     height: 38px;
   }
 
-  .app-nav a {
+  .app-nav a,
+  .logout-button {
     padding: 9px 13px;
     font-size: 14px;
   }
@@ -138,7 +152,6 @@
     padding: 26px 20px 40px;
   }
 }
-
 
 @media (max-width: 520px) {
   .header-content {
@@ -153,7 +166,8 @@
     gap: 6px;
   }
 
-  .app-nav a {
+  .app-nav a,
+  .logout-button {
     flex: 1;
     min-width: 78px;
     padding: 9px 12px;
