@@ -16,6 +16,15 @@ public class Ingredient {
     @Column(nullable = false, unique = true)
     private String name;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    private IngredientCategory category;
+
+    @Enumerated(EnumType.STRING)
+    private QuantityUnit defaultUnit;
+
+    @Enumerated(EnumType.STRING)
+    private IngredientType type;
+
     // Alergeni koje namirnica sadrži (npr. mleko -> Mleko, pšenično brašno -> Gluten).
     @ManyToMany
     @JoinTable(
@@ -38,6 +47,24 @@ public class Ingredient {
 
     public String getName() {
         return name;
+    }
+
+    public IngredientCategory getCategory() {
+        return category;
+    }
+
+    public QuantityUnit getDefaultUnit() {
+        return defaultUnit;
+    }
+
+    public IngredientType getType() {
+        return type == null ? IngredientType.GENERIC : type;
+    }
+
+    public void defineCatalogDetails(IngredientCategory category, QuantityUnit defaultUnit, IngredientType type) {
+        this.category = category;
+        this.defaultUnit = defaultUnit;
+        this.type = type;
     }
 
     public Set<Allergen> getAllergens() {

@@ -67,7 +67,16 @@ class HomeApiTests {
         inventory.save(new InventoryEntry(user, ingredient, new BigDecimal(quantity), unit, expiry));
     }
     HttpResponse<String> request(String path, String token) throws Exception {
-        var builder = HttpRequest.newBuilder(URI.create("http://localhost:"+port+path)).GET();
+        return request("GET", path, token, null);
+    }
+    HttpResponse<String> request(String method, String path, String token, String json) throws Exception {
+        var builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
+        if (json == null) {
+            builder.method(method, HttpRequest.BodyPublishers.noBody());
+        } else {
+            builder.header("Content-Type", "application/json")
+                    .method(method, HttpRequest.BodyPublishers.ofString(json));
+        }
         if (token != null) builder.header("Authorization", "Bearer "+token);
         return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
     }
@@ -82,6 +91,39 @@ class HomeApiTests {
     List<String> names(HttpResponse<String> response) {
         assertThat(response.statusCode()).isEqualTo(200);
         return JsonPath.read(response.body(), "$.recipes[*].recipe.name");
+    }
+
+    @Test void inventoryUsesTheExistingCatalogAndKeepsEntriesPrivate() throws Exception {
+        String markoToken = login("marko");
+        String otherToken = login("other");
+        var search = request("/api/ingredients?name=LOU", markoToken);
+        assertThat(search.statusCode()).isEqualTo(200);
+        assertThat((List<String>) JsonPath.read(search.body(), "$[*].name"))
+                .containsExactly("Flour");
+
+        String draft = "{\"ingredientId\":" + flour.getId() + "}";
+        var added = request("POST", "/api/inventory", markoToken, draft);
+        assertThat(added.statusCode()).isEqualTo(201);
+        Number id = JsonPath.read(added.body(), "$.id");
+        assertThat((Object) JsonPath.read(added.body(), "$.quantity")).isNull();
+        assertThat((List<Integer>) JsonPath.read(request("/api/inventory", markoToken).body(), "$[*].id"))
+                .containsExactly(id.intValue());
+        assertThat((List<?>) JsonPath.read(request("/api/inventory", otherToken).body(), "$")).isEmpty();
+        assertThat(request("/api/inventory", null).statusCode()).isEqualTo(401);
+        assertThat(request("PUT", "/api/inventory/" + id, otherToken, draft).statusCode()).isEqualTo(404);
+        assertThat(request("DELETE", "/api/inventory/" + id, otherToken, null).statusCode()).isEqualTo(404);
+
+        Recipe bread = recipe("Bread");
+        assertThat(names(request("/api/home/cookable", markoToken))).isEmpty();
+        String stocked = "{\"ingredientId\":" + flour.getId()
+                + ",\"brand\":\"Mill\",\"quantity\":250,\"unit\":\"G\",\"expiresOn\":\"2027-02-01\"}";
+        var updated = request("PUT", "/api/inventory/" + id, markoToken, stocked);
+        assertThat(updated.statusCode()).isEqualTo(200);
+        assertThat((String) JsonPath.read(updated.body(), "$.brand")).isEqualTo("Mill");
+        assertThat(names(request("/api/home/cookable", markoToken))).containsExactly(bread.getName());
+
+        assertThat(request("DELETE", "/api/inventory/" + id, markoToken, null).statusCode()).isEqualTo(204);
+        assertThat(names(request("/api/home/cookable", markoToken))).isEmpty();
     }
 
     @Test void popularUsesPreviousCalendarMonthWithInclusiveStartAndExclusiveEndAcrossYear() throws Exception {
