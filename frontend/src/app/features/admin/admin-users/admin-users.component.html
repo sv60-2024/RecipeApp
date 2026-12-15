@@ -1,0 +1,68 @@
+<section class="admin-users">
+  <div class="section-header">
+    <div>
+      <h2>User Management</h2>
+      <p>View registered users and assign administrator privileges.</p>
+    </div>
+
+    <button type="button" (click)="loadUsers()" [disabled]="loading">
+      Refresh
+    </button>
+  </div>
+
+  <p *ngIf="loading">Loading users...</p>
+
+  <p *ngIf="error" class="error-message">
+    {{ error }}
+  </p>
+
+  <p *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </p>
+
+  <div class="table-container" *ngIf="!loading">
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let user of users">
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+
+          <td>
+            <span [class.admin-role]="user.role === 'ADMIN'">
+              {{ user.role }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              type="button"
+              (click)="promoteUser(user)"
+              [disabled]="user.role === 'ADMIN' || promotingUserId !== null"
+            >
+              {{
+                user.role === 'ADMIN'
+                  ? 'Already Admin'
+                  : promotingUserId === user.id
+                    ? 'Promoting...'
+                    : 'Promote to Admin'
+              }}
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="users.length === 0">
+          <td colspan="4">No users found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

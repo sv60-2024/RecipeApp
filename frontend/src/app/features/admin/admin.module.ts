@@ -13,9 +13,15 @@ import { AdminRoutingModule } from './admin-routing.module';
 import { Admin } from './admin.component';
 import { CatalogItemDialog } from './catalog-item-dialog/catalog-item-dialog.component';
 import { CatalogPage } from './catalog-page/catalog-page.component';
+import { AdminUsersComponent } from './admin-users/admin-users.component';
 
 @NgModule({
-  declarations: [Admin, CatalogPage, CatalogItemDialog],
+  declarations: [
+    Admin,
+    CatalogPage,
+    CatalogItemDialog,
+    AdminUsersComponent
+  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,

@@ -2,6 +2,16 @@
   <h2>Administracija</h2>
 
   <nav mat-tab-nav-bar mat-stretch-tabs="false" mat-align-tabs="start" [tabPanel]="tabPanel">
+    <a
+      mat-tab-link
+      routerLink="users"
+      routerLinkActive
+      #usersLink="routerLinkActive"
+      [active]="usersLink.isActive"
+    >
+      Users
+    </a>
+
     @for (catalog of catalogs; track catalog.kind) {
       <a
         mat-tab-link
