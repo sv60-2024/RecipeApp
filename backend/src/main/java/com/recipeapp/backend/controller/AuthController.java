@@ -1,14 +1,18 @@
 package com.recipeapp.backend.controller;
 
+import com.recipeapp.backend.dto.ChangePasswordRequest;
+import com.recipeapp.backend.dto.ForgotPasswordRequest;
 import com.recipeapp.backend.dto.LoginRequest;
 import com.recipeapp.backend.dto.LoginResponse;
 import com.recipeapp.backend.dto.RegisterRequest;
+import com.recipeapp.backend.dto.ResetPasswordRequest;
 import com.recipeapp.backend.service.AuthService;
 
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -58,5 +62,36 @@ public class AuthController {
         boolean available = authService.isAvailable(field, value);
 
         return ResponseEntity.ok(available);
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<String> changePassword(
+            Authentication authentication,
+            @Valid @RequestBody ChangePasswordRequest request) {
+
+        authService.changePassword(authentication.getName(), request);
+
+        return ResponseEntity.ok("Password changed successfully.");
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<String> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+
+        authService.forgotPassword(request);
+
+        return ResponseEntity.ok(
+                "If an active account exists with this email, " +
+                        "a password reset link has been sent."
+        );
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+
+        authService.resetPassword(request);
+
+        return ResponseEntity.ok("Password reset successfully.");
     }
 }
