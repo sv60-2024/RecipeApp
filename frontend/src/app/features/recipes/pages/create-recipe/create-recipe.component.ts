@@ -1,19 +1,13 @@
-import {
-  Component,
-  DestroyRef,
-  OnInit,
-  inject
-} from '@angular/core';
-
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of, map, catchError, finalize, timeout, TimeoutError } from 'rxjs';
 
 import { RecipeService } from '../../../../core/services/recipe.service';
 import { RecipeFormComponent } from '../../components/recipe-form/recipe-form.component';
-
 import {
   RecipeFormCatalogs,
   RecipeFormData,
@@ -24,21 +18,16 @@ import {
 @Component({
   selector: 'app-create-recipe',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterLink,
-    RecipeFormComponent
-  ],
+  imports: [CommonModule, FormsModule, RouterLink, RecipeFormComponent],
   templateUrl: './create-recipe.component.html',
   styleUrl: './create-recipe.component.css'
 })
 export class CreateRecipeComponent implements OnInit {
-
   private readonly recipeService = inject(RecipeService);
   private readonly destroyRef = inject(DestroyRef);
-
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly draftKey = 'recipeapp_create_recipe_draft';
+  private readonly requestedAllergens = new Set<number>();
 
   formData: RecipeFormData = createEmptyRecipeForm();
 
@@ -49,11 +38,9 @@ export class CreateRecipeComponent implements OnInit {
     ingredients: []
   };
 
-  loading = true;
+  loading = false;
   error = '';
   success = '';
-
-  private readonly requestedAllergens = new Set<number>();
 
   ngOnInit(): void {
     this.restoreDraft();
@@ -61,8 +48,13 @@ export class CreateRecipeComponent implements OnInit {
   }
 
   loadCatalogs(): void {
+    if (this.loading) {
+      return;
+    }
+
     this.loading = true;
     this.error = '';
+    this.cdr.markForCheck();
 
     forkJoin({
       mealTypes: this.recipeService.getCatalog('meal-types'),
@@ -70,10 +62,19 @@ export class CreateRecipeComponent implements OnInit {
       dietTypes: this.recipeService.getCatalog('diet-types'),
       ingredients: this.recipeService.getIngredients()
     })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: result => {
-          this.catalogs = {
+      .pipe(
+        timeout({ first: 10000 }),
+        map(result => {
+          if (
+            !Array.isArray(result.mealTypes) ||
+            !Array.isArray(result.dishTypes) ||
+            !Array.isArray(result.dietTypes) ||
+            !Array.isArray(result.ingredients)
+          ) {
+            throw new Error('Unexpected catalog response');
+          }
+
+          return {
             mealTypes: result.mealTypes.map(item => ({
               id: item.id,
               name: item.name
@@ -91,17 +92,28 @@ export class CreateRecipeComponent implements OnInit {
               name: item.name,
               unit: item.unit ?? '',
               branded: item.type === 'BRANDED',
-              allergens: []
+              allergens: [] as string[]
             }))
-          };
-
+          } satisfies RecipeFormCatalogs;
+        }),
+        catchError((error: unknown) => {
+          this.error = this.catalogErrorMessage(error);
+          return of(null);
+        }),
+        finalize(() => {
           this.loading = false;
-          this.loadSelectedAllergens();
-        },
-        error: () => {
-          this.loading = false;
-          this.error = 'Failed to load recipe catalogs.';
+          this.cdr.markForCheck();
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(catalogs => {
+        if (!catalogs) {
+          return;
         }
+
+        this.catalogs = catalogs;
+        this.requestedAllergens.clear();
+        this.loadSelectedAllergens();
       });
   }
 
@@ -116,7 +128,6 @@ export class CreateRecipeComponent implements OnInit {
       ...this.formData,
       description: value
     };
-
     this.success = '';
   }
 
@@ -133,7 +144,10 @@ export class CreateRecipeComponent implements OnInit {
       this.requestedAllergens.add(id);
 
       this.recipeService.getIngredientAllergens(id)
-        .pipe(takeUntilDestroyed(this.destroyRef))
+        .pipe(
+          timeout({ first: 10000 }),
+          takeUntilDestroyed(this.destroyRef)
+        )
         .subscribe({
           next: result => {
             const ingredients: RecipeIngredientOption[] =
@@ -141,9 +155,7 @@ export class CreateRecipeComponent implements OnInit {
                 ingredient.id === id
                   ? {
                       ...ingredient,
-                      allergens: result.allergens.map(
-                        allergen => allergen.name
-                      )
+                      allergens: result.allergens.map(allergen => allergen.name)
                     }
                   : ingredient
               );
@@ -152,12 +164,37 @@ export class CreateRecipeComponent implements OnInit {
               ...this.catalogs,
               ingredients
             };
+            this.cdr.markForCheck();
           },
           error: () => {
             this.requestedAllergens.delete(id);
           }
         });
     }
+  }
+
+  private catalogErrorMessage(error: unknown): string {
+    if (error instanceof TimeoutError) {
+      return 'Catalogs are taking too long to respond. The form is available, but lists need the server. Try Retry.';
+    }
+
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 401) {
+        return 'Your login session is invalid or expired. Log out and sign in again to load the catalogs.';
+      }
+
+      if (error.status === 403) {
+        return 'Your account does not have permission to load recipe catalogs.';
+      }
+
+      if (error.status === 0) {
+        return 'Cannot reach the backend. Make sure Spring Boot is running on port 8080.';
+      }
+
+      return `Failed to load recipe catalogs (HTTP ${error.status}).`;
+    }
+
+    return 'Unable to read recipe catalog data. Check the server response.';
   }
 
   onSubmit(data: RecipeFormData): void {
@@ -173,9 +210,7 @@ export class CreateRecipeComponent implements OnInit {
     this.error = '';
     this.success = '';
 
-    const hasPhotos = this.formData.steps.some(
-      step => step.photos.length > 0
-    );
+    const hasPhotos = this.formData.steps.some(step => step.photos.length > 0);
 
     const draft: RecipeFormData = {
       ...this.formData,
@@ -197,13 +232,13 @@ export class CreateRecipeComponent implements OnInit {
   }
 
   private restoreDraft(): void {
-    const saved = localStorage.getItem(this.draftKey);
-
-    if (!saved) {
-      return;
-    }
-
     try {
+      const saved = localStorage.getItem(this.draftKey);
+
+      if (!saved) {
+        return;
+      }
+
       const parsed = JSON.parse(saved) as Partial<RecipeFormData>;
 
       this.formData = {
@@ -220,23 +255,26 @@ export class CreateRecipeComponent implements OnInit {
           : []
       };
     } catch {
-      localStorage.removeItem(this.draftKey);
+      this.formData = createEmptyRecipeForm();
     }
   }
 
   clearDraft(): void {
-    const confirmed = window.confirm(
-      'Discard the current recipe draft?'
-    );
+    const confirmed = window.confirm('Discard the current recipe draft?');
 
     if (!confirmed) {
       return;
     }
 
-    localStorage.removeItem(this.draftKey);
+    try {
+      localStorage.removeItem(this.draftKey);
+    } catch {
+      this.error = 'Could not remove saved draft.';
+      return;
+    }
+
     this.formData = createEmptyRecipeForm();
     this.error = '';
     this.success = '';
-    this.requestedAllergens.clear();
   }
 }

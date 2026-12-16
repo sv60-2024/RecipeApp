@@ -1,0 +1,100 @@
+<main class="edit-recipe-page">
+
+  <header class="page-header">
+
+    <div>
+      <h1>Edit Recipe</h1>
+      <p>Update your recipe information.</p>
+    </div>
+
+    <a routerLink="/recipes/mine" class="back-link">
+      Back to My Recipes
+    </a>
+
+  </header>
+
+  <div class="loading" *ngIf="loading">
+    Loading recipe...
+  </div>
+
+  <div
+    class="error-message"
+    role="alert"
+    *ngIf="error"
+  >
+    {{ error }}
+  </div>
+
+  <div
+    class="success-message"
+    role="status"
+    *ngIf="success"
+  >
+    {{ success }}
+  </div>
+
+  <ng-container *ngIf="!loading && allowed">
+
+    <div class="notice">
+      You can edit your recipe using the same form as recipe creation.
+      The current server saves the recipe name, description,
+      preparation time, servings and ingredients.
+      Other fields will be connected through the corresponding
+      backend functionality.
+    </div>
+
+    <section class="description-section">
+
+      <h2>Recipe Description</h2>
+
+      <label for="edit-description">
+        Description *
+      </label>
+
+      <textarea
+        id="edit-description"
+        name="description"
+        rows="4"
+        maxlength="2000"
+        [ngModel]="formData.description"
+        (ngModelChange)="onDescriptionChange($event)"
+        [disabled]="saving || deleting"
+        placeholder="Describe your recipe..."
+        required
+      ></textarea>
+
+    </section>
+
+    <app-recipe-form
+      mode="edit"
+      [formData]="formData"
+      [catalogs]="catalogs"
+      [disabled]="saving || deleting"
+      submitLabel="Save Changes"
+      (formDataChange)="onFormDataChange($event)"
+      (formSubmit)="saveRecipe($event)"
+    ></app-recipe-form>
+
+    <div class="delete-section">
+
+      <div>
+        <h2>Delete Recipe</h2>
+        <p>
+          Deleting a recipe is permanent and cannot be undone.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="delete-button"
+        [disabled]="saving || deleting"
+        (click)="deleteRecipe()"
+      >
+        {{ deleting ? 'Deleting...' : 'Delete Recipe' }}
+      </button>
+
+    </div>
+
+  </ng-container>
+
+</main>
