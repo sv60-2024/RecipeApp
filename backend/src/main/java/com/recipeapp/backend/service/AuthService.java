@@ -1,13 +1,18 @@
 package com.recipeapp.backend.service;
 
+import com.recipeapp.backend.domain.ActivationToken;
+import com.recipeapp.backend.domain.PasswordResetToken;
+import com.recipeapp.backend.domain.User;
+import com.recipeapp.backend.dto.ChangePasswordRequest;
+import com.recipeapp.backend.dto.ForgotPasswordRequest;
 import com.recipeapp.backend.dto.LoginRequest;
 import com.recipeapp.backend.dto.LoginResponse;
-import com.recipeapp.backend.security.JwtService;
-import com.recipeapp.backend.domain.ActivationToken;
-import com.recipeapp.backend.domain.User;
 import com.recipeapp.backend.dto.RegisterRequest;
+import com.recipeapp.backend.dto.ResetPasswordRequest;
 import com.recipeapp.backend.repository.ActivationTokenRepository;
+import com.recipeapp.backend.repository.PasswordResetTokenRepository;
 import com.recipeapp.backend.repository.UserRepository;
+import com.recipeapp.backend.security.JwtService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,17 +29,21 @@ public class AuthService {
     private final JwtService jwtService;
     private final UserRepository userRepository;
     private final ActivationTokenRepository activationTokenRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
 
-    public AuthService(UserRepository userRepository,
-                       ActivationTokenRepository activationTokenRepository,
-                       PasswordEncoder passwordEncoder,
-                       EmailService emailService,
-                       JwtService jwtService) {
-
+    public AuthService(
+            UserRepository userRepository,
+            ActivationTokenRepository activationTokenRepository,
+            PasswordResetTokenRepository passwordResetTokenRepository,
+            PasswordEncoder passwordEncoder,
+            EmailService emailService,
+            JwtService jwtService
+    ) {
         this.userRepository = userRepository;
         this.activationTokenRepository = activationTokenRepository;
+        this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
         this.jwtService = jwtService;
@@ -81,6 +90,7 @@ public class AuthService {
         );
 
         activationTokenRepository.save(activationToken);
+
         emailService.sendActivationEmail(user.getEmail(), token);
     }
 
@@ -161,5 +171,133 @@ public class AuthService {
                     "Invalid field"
             );
         };
+    }
+
+    @Transactional
+    public void changePassword(
+            String username,
+            ChangePasswordRequest request
+    ) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
+
+        if (!passwordEncoder.matches(
+                request.getCurrentPassword(),
+                user.getPassword())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Current password is incorrect"
+            );
+        }
+
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "New passwords do not match"
+            );
+        }
+
+        if (passwordEncoder.matches(
+                request.getNewPassword(),
+                user.getPassword())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "New password must be different from current password"
+            );
+        }
+
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+
+        userRepository.save(user);
+
+        passwordResetTokenRepository.deleteByUser(user);
+    }
+
+    @Transactional
+    public void forgotPassword(ForgotPasswordRequest request) {
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElse(null);
+
+        if (user == null || !user.isEnabled()) {
+            return;
+        }
+
+        passwordResetTokenRepository.deleteByUser(user);
+
+        passwordResetTokenRepository.flush();
+
+        String token = UUID.randomUUID().toString();
+
+        PasswordResetToken resetToken = new PasswordResetToken(
+                token,
+                user,
+                LocalDateTime.now().plusMinutes(30)
+        );
+
+        passwordResetTokenRepository.saveAndFlush(resetToken);
+
+        emailService.sendPasswordResetEmail(
+                user.getEmail(),
+                token
+        );
+    }
+
+    @Transactional
+    public void resetPassword(ResetPasswordRequest request) {
+
+        PasswordResetToken resetToken = passwordResetTokenRepository
+                .findByToken(request.getToken())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid reset token"
+                ));
+
+        if (!resetToken.getExpiresAt().isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Reset token has expired"
+            );
+        }
+
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Passwords do not match"
+            );
+        }
+
+        User user = resetToken.getUser();
+
+        if (!user.isEnabled()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Account is not activated"
+            );
+        }
+
+        if (passwordEncoder.matches(
+                request.getNewPassword(),
+                user.getPassword())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "New password must be different from current password"
+            );
+        }
+
+        user.setPassword(
+                passwordEncoder.encode(request.getNewPassword())
+        );
+
+        userRepository.save(user);
+
+        passwordResetTokenRepository.deleteByUser(user);
     }
 }

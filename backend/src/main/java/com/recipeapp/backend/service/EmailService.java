@@ -32,4 +32,27 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+    public void sendPasswordResetEmail(String email, String token) {
+
+        String resetLink =
+                "http://localhost:4200/reset-password?token=" + token;
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setTo(email);
+        message.setSubject("RecipeApp - Password Reset");
+
+        message.setText(
+                "Hello!\n\n" +
+                        "We received a request to reset your RecipeApp password.\n\n" +
+                        "Use the following link to reset your password:\n\n" +
+                        resetLink + "\n\n" +
+                        "This link expires in 30 minutes.\n\n" +
+                        "If you did not request a password reset, " +
+                        "you can safely ignore this email."
+        );
+
+        mailSender.send(message);
+    }
 }
