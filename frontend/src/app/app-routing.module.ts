@@ -25,6 +25,18 @@ const routes: Routes = [
       import('./features/register/register.module').then((m) => m.RegisterModule)
   },
   {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./features/forgot-password/forgot-password.component')
+        .then((m) => m.ForgotPasswordComponent)
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./features/reset-password/reset-password.component')
+        .then((m) => m.ResetPasswordComponent)
+  },
+  {
     path: 'profile',
     loadChildren: () =>
       import('./features/profile/profile.module').then((m) => m.ProfileModule)
@@ -36,8 +48,13 @@ const routes: Routes = [
   },
   {
     path: 'inventory',
-    canActivate: [() => !!inject(HomeSessionService).token || inject(Router).createUrlTree(['/login'])],
-    loadComponent: () => import('./features/inventory/inventory.component').then(m => m.InventoryComponent)
+    canActivate: [
+      () => !!inject(HomeSessionService).token ||
+        inject(Router).createUrlTree(['/login'])
+    ],
+    loadComponent: () =>
+      import('./features/inventory/inventory.component')
+        .then((m) => m.InventoryComponent)
   },
   {
     path: 'admin',

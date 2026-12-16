@@ -450,3 +450,18 @@ h2 {
     transform: none;
   }
 }
+
+.change-password-link {
+  display: inline-block;
+  margin: 12px 0 0 12px;
+  padding: 10px 16px;
+  border: 1px solid #34875d;
+  border-radius: 8px;
+  color: #34875d;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.change-password-link:hover {
+  background: #e6f4ea;
+}
