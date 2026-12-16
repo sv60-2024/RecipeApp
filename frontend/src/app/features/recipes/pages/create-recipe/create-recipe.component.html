@@ -5,100 +5,63 @@
       <h1>Create Recipe</h1>
       <p>Create and organize your recipe.</p>
     </div>
-
-    <a routerLink="/profile" class="back-link">
-      Back to Profile
-    </a>
+    <a routerLink="/profile" class="back-link">Back to Profile</a>
   </header>
 
-  <div class="loading-state" *ngIf="loading">
-    Loading recipe data...
+  <div class="loading-state" *ngIf="loading" role="status">
+    Loading recipe catalogs and ingredients...
   </div>
 
-  <div
-    class="error-message"
-    role="alert"
-    *ngIf="error"
-  >
+  <div class="error-message" role="alert" *ngIf="error">
     {{ error }}
-
-    <button
-      type="button"
-      *ngIf="catalogs.ingredients.length === 0"
-      (click)="loadCatalogs()"
-    >
+    <button type="button" (click)="loadCatalogs()" [disabled]="loading">
       Retry
     </button>
   </div>
 
-  <div
-    class="success-message"
-    role="status"
-    *ngIf="success"
-  >
+  <div class="success-message" role="status" *ngIf="success">
     {{ success }}
   </div>
 
-  <ng-container *ngIf="!loading">
+  <section class="description-section">
+    <h2>Recipe Description</h2>
+    <label for="recipe-description">Description *</label>
+    <textarea
+      id="recipe-description"
+      name="description"
+      rows="4"
+      maxlength="2000"
+      [ngModel]="formData.description"
+      (ngModelChange)="onDescriptionChange($event)"
+      placeholder="Describe your recipe..."
+      required
+    ></textarea>
+    <small>{{ formData.description.length }} / 2000 characters</small>
+  </section>
 
-    <section class="description-section">
+  <div class="backend-notice">
+    You can prepare and save your recipe as a local draft.
+    Publishing to the server will be enabled when full
+    recipe storage is supported. Photos are not retained
+    when saving a local draft.
+    Recipe categories and ingredient options require a valid login and a working backend.
+  </div>
 
-      <h2>Recipe Description</h2>
+  <app-recipe-form
+    [formData]="formData"
+    [catalogs]="catalogs"
+    submitLabel="Save Complete Draft"
+    (formDataChange)="onFormDataChange($event)"
+    (formSubmit)="onSubmit($event)"
+  ></app-recipe-form>
 
-      <label for="recipe-description">
-        Description *
-      </label>
-
-      <textarea
-        id="recipe-description"
-        name="description"
-        rows="4"
-        maxlength="2000"
-        [ngModel]="formData.description"
-        (ngModelChange)="onDescriptionChange($event)"
-        placeholder="Describe your recipe..."
-        required
-      ></textarea>
-
-      <small>
-        {{ formData.description.length }} / 2000 characters
-      </small>
-
-    </section>
-
-    <div class="backend-notice">
-      You can prepare and save your recipe as a local draft.
-      Publishing to the server will be enabled when full
-      recipe storage is supported. Photos are not retained
-      when saving a local draft.
-    </div>
-
-    <app-recipe-form
-      [formData]="formData"
-      [catalogs]="catalogs"
-      submitLabel="Save Complete Draft"
-      (formDataChange)="onFormDataChange($event)"
-      (formSubmit)="onSubmit($event)"
-    ></app-recipe-form>
-
-    <div class="form-actions">
-      <button
-        type="button"
-        class="secondary-button"
-        (click)="saveDraft()"
-      >
-        Save Draft
-      </button>
-
-      <button
-        type="button"
-        class="discard-button"
-        (click)="clearDraft()"
-      >
-        Discard Draft
-      </button>
-    </div>
-
-  </ng-container>
+  <div class="form-actions">
+    <button type="button" class="secondary-button" (click)="saveDraft()">
+      Save Draft
+    </button>
+    <button type="button" class="discard-button" (click)="clearDraft()">
+      Discard Draft
+    </button>
+  </div>
 
 </div>

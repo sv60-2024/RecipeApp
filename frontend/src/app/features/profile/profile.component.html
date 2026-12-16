@@ -5,9 +5,7 @@
 </nav>
 
 @if (profile$ | async; as profile) {
-
   <article class="profile-card">
-
     <img
       class="profile-picture"
       [src]="getProfilePicture(profile)"
@@ -17,11 +15,9 @@
     />
 
     <div class="profile-info">
-
       <h3>{{ profile.username }}</h3>
 
       @if (!isEditing) {
-
         <p>
           <strong>Region:</strong>
           {{ profile.region || 'Not specified' }}
@@ -37,41 +33,23 @@
         }
 
         @if (isOwnProfile(profile)) {
-
-          <button
-            type="button"
-            class="edit-button"
-            (click)="startEditing(profile)"
-          >
+          <button type="button" class="edit-button" (click)="startEditing(profile)">
             <span aria-hidden="true">✏️</span>
             Edit Profile
           </button>
 
-          <a
-            routerLink="/profile/change-password"
-            class="change-password-link"
-          >
+          <a routerLink="/profile/change-password" class="change-password-link">
             Change Password
           </a>
 
-          <a
-            routerLink="/recipes/create"
-            class="change-password-link"
-          >
-            + Create Recipe
-          </a>
+          <a routerLink="/recipes/create" class="change-password-link"> + Create Recipe </a>
 
+          <a routerLink="/recipes/mine" class="change-password-link"> My Recipes </a>
         }
-
       } @else {
-
         <div class="edit-form">
-
           <div class="picture-upload">
-
-            <label for="profilePicture">
-              Profile Picture
-            </label>
+            <label for="profilePicture"> Profile Picture </label>
 
             <input
               id="profilePicture"
@@ -81,9 +59,7 @@
               (change)="onPictureSelected($event)"
             />
 
-            <small>
-              JPG or PNG, maximum 5 MB.
-            </small>
+            <small> JPG or PNG, maximum 5 MB. </small>
 
             @if (isUploadingPicture) {
               <p>Uploading picture...</p>
@@ -94,7 +70,6 @@
                 {{ pictureErrorMessage }}
               </p>
             }
-
           </div>
 
           <label for="region">Region</label>
@@ -126,7 +101,6 @@
           }
 
           <div class="form-actions">
-
             <button
               type="button"
               class="edit-button"
@@ -144,23 +118,15 @@
             >
               Cancel
             </button>
-
           </div>
-
         </div>
-
       }
-
     </div>
-
   </article>
-
 } @else {
-
   @if (errorMessage) {
     <p class="error-message">{{ errorMessage }}</p>
   } @else {
     <p>Loading profile...</p>
   }
-
 }

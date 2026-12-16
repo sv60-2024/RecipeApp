@@ -47,6 +47,26 @@ const routes: Routes = [
         .then(m => m.CreateRecipeComponent)
   },
   {
+    path: 'recipes/mine',
+    canActivate: [
+      () => !!inject(HomeSessionService).token ||
+        inject(Router).createUrlTree(['/login'])
+    ],
+    loadComponent: () =>
+      import('./features/recipes/pages/my-recipes/my-recipes.component')
+        .then(m => m.MyRecipesComponent)
+  },
+  {
+    path: 'recipes/:id/edit',
+    canActivate: [
+      () => !!inject(HomeSessionService).token ||
+        inject(Router).createUrlTree(['/login'])
+    ],
+    loadComponent: () =>
+      import('./features/recipes/pages/edit-recipe/edit-recipe.component')
+        .then(m => m.EditRecipeComponent)
+  },
+  {
     path: 'profile',
     loadChildren: () =>
       import('./features/profile/profile.module').then(m => m.ProfileModule)

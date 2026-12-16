@@ -1,0 +1,86 @@
+<main class="my-recipes-page">
+
+  <header class="page-header">
+    <div>
+      <h1>My Recipes</h1>
+      <p>Manage recipes you have published.</p>
+    </div>
+
+    <a routerLink="/recipes/create" class="create-button">
+      + Create Recipe
+    </a>
+  </header>
+
+  <p class="notice">
+    This list shows your recipes currently available through the
+    Home feed. Additional recipes may appear when the complete
+    user recipe list API becomes available.
+  </p>
+
+  <div class="loading" *ngIf="loading">
+    Loading recipes...
+  </div>
+
+  <div class="error" role="alert" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <div class="success" role="status" *ngIf="success">
+    {{ success }}
+  </div>
+
+  <section *ngIf="!loading">
+
+    <div class="empty-state" *ngIf="recipes.length === 0">
+      <h2>No recipes found</h2>
+      <p>No recipes from your account are visible in the current feed.</p>
+
+      <a routerLink="/recipes/create" class="create-button">
+        Create Recipe
+      </a>
+    </div>
+
+    <div class="recipe-grid" *ngIf="recipes.length > 0">
+
+      <article class="recipe-card" *ngFor="let recipe of recipes">
+
+        <div class="recipe-content">
+          <h2>{{ recipe.name }}</h2>
+
+          <p class="description">
+            {{ recipe.description }}
+          </p>
+
+          <div class="recipe-meta">
+            <span>{{ recipe.preparationMinutes }} min</span>
+            <span>{{ recipe.servings }} servings</span>
+          </div>
+        </div>
+
+        <div class="recipe-actions">
+
+          <a
+            [routerLink]="['/recipes', recipe.id, 'edit']"
+            class="edit-button"
+          >
+            Edit
+          </a>
+
+          <button
+            type="button"
+            class="delete-button"
+            [disabled]="deletingId !== null"
+            (click)="deleteRecipe(recipe)"
+          >
+            {{ deletingId === recipe.id ? 'Deleting...' : 'Delete' }}
+          </button>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </section>
+
+</main>

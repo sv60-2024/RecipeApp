@@ -47,6 +47,8 @@ export class RecipeFormComponent {
     ingredients: []
   };
 
+  @Input() mode: 'create' | 'edit' = 'create';
+
   @Input() disabled = false;
 
   @Input() submitLabel = 'Create Recipe';
@@ -185,13 +187,14 @@ export class RecipeFormComponent {
       return false;
     }
 
-    if (ingredient.quantity !== null) {
-      if (
+    if (
+      ingredient.quantity !== null &&
+      (
         !Number.isFinite(ingredient.quantity) ||
         ingredient.quantity <= 0
-      ) {
-        return false;
-      }
+      )
+    ) {
+      return false;
     }
 
     return true;
@@ -230,14 +233,6 @@ export class RecipeFormComponent {
     }
 
     if (
-      form.mealTypeId === null ||
-      form.dishTypeId === null ||
-      form.dietTypeId === null
-    ) {
-      return false;
-    }
-
-    if (
       !Number.isInteger(form.servings) ||
       form.servings <= 0
     ) {
@@ -265,20 +260,29 @@ export class RecipeFormComponent {
       return false;
     }
 
-    if (form.steps.length === 0) {
-      return false;
+    if (this.mode === 'edit') {
+      return (
+        form.steps.every(
+          (step: RecipeStep): boolean => this.isStepValid(step)
+        )
+      );
     }
 
     if (
-      !form.steps.every(
-        (step: RecipeStep): boolean =>
-          this.isStepValid(step)
-      )
+      form.mealTypeId === null ||
+      form.dishTypeId === null ||
+      form.dietTypeId === null
     ) {
       return false;
     }
 
-    return true;
+    if (form.steps.length === 0) {
+      return false;
+    }
+
+    return form.steps.every(
+      (step: RecipeStep): boolean => this.isStepValid(step)
+    );
   }
 
   submit(): void {
