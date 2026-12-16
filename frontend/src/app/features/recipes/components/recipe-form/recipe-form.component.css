@@ -1,0 +1,255 @@
+.recipe-form {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+  color: #1f2937;
+}
+
+.form-section {
+  margin-bottom: 28px;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+}
+
+.form-section h2 {
+  margin: 0 0 22px;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.section-header h2 {
+  margin: 0 0 6px;
+}
+
+.section-header p {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #34875d;
+  box-shadow: 0 0 0 3px rgba(52, 135, 93, 0.12);
+}
+
+.form-group textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.secondary-button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #34875d;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #286e4a;
+}
+
+.empty-message {
+  padding: 24px;
+  border: 2px dashed #d1d5db;
+  border-radius: 10px;
+  color: #6b7280;
+  text-align: center;
+}
+
+.ingredient-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ingredient-row .form-group {
+  margin-bottom: 0;
+}
+
+.ingredient-select {
+  flex: 3;
+}
+
+.quantity-group {
+  flex: 1;
+}
+
+.unit-group {
+  flex: 1;
+}
+
+.remove-button {
+  padding: 12px 15px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remove-button:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.allergens-box {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 10px;
+  background: #f9fafb;
+}
+
+.allergens-box h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+.allergens-box p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.allergen-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.allergen-chip {
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.steps-wrapper {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.form-error {
+  margin-bottom: 20px;
+  padding: 16px;
+  border-radius: 9px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 30px;
+}
+
+.submit-button {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 9px;
+  background: #34875d;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit-button:hover:not(:disabled) {
+  background: #286e4a;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  .recipe-form {
+    padding: 12px;
+  }
+
+  .form-section {
+    padding: 18px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ingredient-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ingredient-row .form-group,
+  .ingredient-row .remove-button {
+    width: 100%;
+  }
+
+  .form-actions {
+    justify-content: stretch;
+  }
+
+  .submit-button {
+    width: 100%;
+  }
+}
