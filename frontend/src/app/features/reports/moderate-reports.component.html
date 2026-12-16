@@ -1,0 +1,62 @@
+<section class="reports">
+  <h1>Moderate reports</h1>
+  <div role="group" aria-label="Report status">
+    <button type="button" (click)="changeView('active')" [attr.aria-pressed]="view() === 'active'" [disabled]="pending()">
+      Active
+    </button>
+    <button type="button" (click)="changeView('processed')" [attr.aria-pressed]="view() === 'processed'" [disabled]="pending()">
+      Processed
+    </button>
+  </div>
+
+  @if (loading()) {
+    <p role="status">Loading reports…</p>
+  } @else if (loadError()) {
+    <p role="alert">{{ loadError() }}</p>
+    <button type="button" (click)="load()">Try again</button>
+  }
+
+  @for (report of visibleReports(); track report.id) {
+    <article class="report-card">
+      <h2>{{ report.targetTitle }}</h2>
+      <p>{{ targetLabels[report.targetType] }} · {{ statusLabels[report.status] }} · {{ report.createdAt | date:'medium' }}</p>
+      <p>Reported by {{ report.reporter }}</p>
+      <p>{{ report.reason }}</p>
+      @if (report.rejectionReason) { <p><strong>Rejection reason</strong> {{ report.rejectionReason }}</p> }
+      <button type="button" (click)="open(report)" [disabled]="pending()"
+              [attr.aria-expanded]="selected()?.id === report.id"
+              [attr.aria-controls]="selected()?.id === report.id ? 'report-details' : null">
+        Open reported content
+      </button>
+    </article>
+  } @empty {
+    @if (!loading() && !loadError()) { <p>No {{ view() }} reports.</p> }
+  }
+
+  @if (selected(); as report) {
+    <section class="report-card" id="report-details" aria-labelledby="report-details-title">
+      <h2 id="report-details-title">{{ report.targetTitle }}</h2>
+      @if (readingContent()) { <p role="status">Loading reported content…</p> }
+      @if (contentError()) { <p>{{ contentError() }}</p> }
+      @if (recipe(); as content) {
+        <p>By {{ content.author }}</p>
+        <p>{{ content.description }}</p>
+      }
+
+      @if (report.status === 'NEW') {
+        <p>
+          <label><input type="checkbox" [formControl]="removeContent"> Remove reported content when accepting</label>
+        </p>
+        <button type="button" (click)="decide('ACCEPT')" [disabled]="pending() || loading() || readingContent()">
+          {{ removeContent.value ? 'Accept and remove' : 'Accept report' }}
+        </button>
+
+        <p><label for="rejection-reason">Reason for rejection</label></p>
+        <textarea id="rejection-reason" [formControl]="rejectionReason" maxlength="2000" rows="3"></textarea>
+        <button type="button" (click)="decide('REJECT')" [disabled]="pending() || loading()">Reject report</button>
+      }
+      @if (actionError()) { <p role="alert">{{ actionError() }}</p> }
+      @if (message()) { <p role="status">{{ message() }}</p> }
+    </section>
+  }
+</section>
