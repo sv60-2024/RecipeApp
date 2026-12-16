@@ -1,0 +1,335 @@
+<form class="recipe-form" (ngSubmit)="submit()" novalidate>
+
+  <section class="form-section">
+    <h2>Basic Information</h2>
+
+    <div class="form-group">
+      <label for="recipe-title">Recipe Name *</label>
+
+      <input
+        id="recipe-title"
+        type="text"
+        name="title"
+        [ngModel]="formData.title"
+        (ngModelChange)="updateField('title', $event)"
+        [disabled]="disabled"
+        placeholder="Enter recipe name"
+        required
+      />
+    </div>
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label for="meal-type">Meal Type *</label>
+
+        <select
+          id="meal-type"
+          name="mealType"
+          [ngModel]="formData.mealTypeId"
+          (ngModelChange)="updateField('mealTypeId', $event)"
+          [disabled]="disabled"
+          required
+        >
+          <option [ngValue]="null">Select meal type</option>
+
+          <option
+            *ngFor="let type of catalogs.mealTypes"
+            [ngValue]="type.id"
+          >
+            {{ type.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="dish-type">Dish Type *</label>
+
+        <select
+          id="dish-type"
+          name="dishType"
+          [ngModel]="formData.dishTypeId"
+          (ngModelChange)="updateField('dishTypeId', $event)"
+          [disabled]="disabled"
+          required
+        >
+          <option [ngValue]="null">Select dish type</option>
+
+          <option
+            *ngFor="let type of catalogs.dishTypes"
+            [ngValue]="type.id"
+          >
+            {{ type.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="diet-type">Diet Type *</label>
+
+        <select
+          id="diet-type"
+          name="dietType"
+          [ngModel]="formData.dietTypeId"
+          (ngModelChange)="updateField('dietTypeId', $event)"
+          [disabled]="disabled"
+          required
+        >
+          <option [ngValue]="null">Select diet type</option>
+
+          <option
+            *ngFor="let type of catalogs.dietTypes"
+            [ngValue]="type.id"
+          >
+            {{ type.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="servings">Servings *</label>
+
+        <input
+          id="servings"
+          type="number"
+          name="servings"
+          [ngModel]="formData.servings"
+          (ngModelChange)="updateField('servings', $event)"
+          [disabled]="disabled"
+          min="1"
+          step="1"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="preparation-time">
+          Total Preparation Time (minutes) *
+        </label>
+
+        <input
+          id="preparation-time"
+          type="number"
+          name="totalPreparationMinutes"
+          [ngModel]="formData.totalPreparationMinutes"
+          (ngModelChange)="updateField('totalPreparationMinutes', $event)"
+          [disabled]="disabled"
+          min="1"
+          step="1"
+          required
+        />
+      </div>
+
+    </div>
+  </section>
+
+  <section class="form-section">
+
+    <div class="section-header">
+      <div>
+        <h2>Ingredients</h2>
+        <p>Select ingredients from the catalog.</p>
+      </div>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="disabled"
+        (click)="addIngredient()"
+      >
+        + Add Ingredient
+      </button>
+    </div>
+
+    <div
+      class="empty-message"
+      *ngIf="formData.ingredients.length === 0"
+    >
+      No ingredients added.
+    </div>
+
+    <div
+      class="ingredient-row"
+      *ngFor="let item of formData.ingredients; let i = index"
+    >
+
+      <div class="form-group ingredient-select">
+        <label [for]="'ingredient-' + i">Ingredient *</label>
+
+        <select
+          [id]="'ingredient-' + i"
+          [name]="'ingredient-' + i"
+          [ngModel]="item.ingredientId"
+          (ngModelChange)="onIngredientSelected(i, $event)"
+          [disabled]="disabled"
+        >
+          <option [ngValue]="null">Select ingredient</option>
+
+          <option
+            *ngFor="let ingredient of catalogs.ingredients"
+            [ngValue]="ingredient.id"
+          >
+            {{ ingredient.name }}
+            {{ ingredient.branded ? '(Branded)' : '' }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group quantity-group">
+        <label [for]="'quantity-' + i">Quantity (optional)</label>
+
+        <input
+          [id]="'quantity-' + i"
+          type="number"
+          [name]="'quantity-' + i"
+          [ngModel]="item.quantity"
+          (ngModelChange)="updateIngredient(i, 'quantity', $event)"
+          [disabled]="disabled"
+          min="0.001"
+          step="any"
+          placeholder="As needed"
+        />
+      </div>
+
+      <div class="form-group unit-group">
+        <label [for]="'unit-' + i">Unit *</label>
+
+        <input
+          [id]="'unit-' + i"
+          type="text"
+          [name]="'unit-' + i"
+          [ngModel]="item.unit"
+          (ngModelChange)="updateIngredient(i, 'unit', $event)"
+          [disabled]="disabled"
+          placeholder="Unit"
+        />
+      </div>
+
+      <button
+        type="button"
+        class="remove-button"
+        [disabled]="disabled"
+        (click)="removeIngredient(i)"
+      >
+        Remove
+      </button>
+
+    </div>
+
+    <div class="allergens-box">
+      <h3>Detected Allergens</h3>
+
+      <p *ngIf="getAllergens().length === 0">
+        No allergens detected from selected ingredients.
+      </p>
+
+      <div
+        class="allergen-list"
+        *ngIf="getAllergens().length > 0"
+      >
+        <span
+          class="allergen-chip"
+          *ngFor="let allergen of getAllergens()"
+        >
+          {{ allergen }}
+        </span>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="form-section steps-wrapper">
+    <app-recipe-steps
+      [steps]="formData.steps"
+      [disabled]="disabled"
+      (stepsChange)="onStepsChange($event)"
+    ></app-recipe-steps>
+  </section>
+
+  <section class="form-section">
+    <h2>Recipe Origin</h2>
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label for="origin-country">Country</label>
+
+        <input
+          id="origin-country"
+          type="text"
+          name="originCountry"
+          [ngModel]="formData.originCountry"
+          (ngModelChange)="updateField('originCountry', $event)"
+          [disabled]="disabled"
+          placeholder="Country"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="origin-region">Region</label>
+
+        <input
+          id="origin-region"
+          type="text"
+          name="originRegion"
+          [ngModel]="formData.originRegion"
+          (ngModelChange)="updateField('originRegion', $event)"
+          [disabled]="disabled"
+          placeholder="Region"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="origin-city">City</label>
+
+        <input
+          id="origin-city"
+          type="text"
+          name="originCity"
+          [ngModel]="formData.originCity"
+          (ngModelChange)="updateField('originCity', $event)"
+          [disabled]="disabled"
+          placeholder="City"
+        />
+      </div>
+
+    </div>
+  </section>
+
+  <section class="form-section">
+    <h2>Recipe Story</h2>
+
+    <div class="form-group">
+      <label for="recipe-story">Story (optional)</label>
+
+      <textarea
+        id="recipe-story"
+        name="story"
+        [ngModel]="formData.story"
+        (ngModelChange)="updateField('story', $event)"
+        [disabled]="disabled"
+        rows="5"
+        placeholder="Tell the story behind your recipe..."
+      ></textarea>
+    </div>
+  </section>
+
+  <div
+    class="form-error"
+    *ngIf="submitted && !isValid()"
+  >
+    Please complete all required recipe fields, add valid ingredients
+    and define at least one valid preparation step.
+  </div>
+
+  <div class="form-actions">
+    <button
+      type="submit"
+      class="submit-button"
+      [disabled]="disabled"
+    >
+      {{ submitLabel }}
+    </button>
+  </div>
+
+</form>

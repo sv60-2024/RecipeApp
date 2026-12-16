@@ -12,39 +12,49 @@ const routes: Routes = [
   {
     path: 'home',
     loadChildren: () =>
-      import('./features/home/home.module').then((m) => m.HomeModule)
+      import('./features/home/home.module').then(m => m.HomeModule)
   },
   {
     path: 'login',
     loadChildren: () =>
-      import('./features/login/login.module').then((m) => m.LoginModule)
+      import('./features/login/login.module').then(m => m.LoginModule)
   },
   {
     path: 'register',
     loadChildren: () =>
-      import('./features/register/register.module').then((m) => m.RegisterModule)
+      import('./features/register/register.module').then(m => m.RegisterModule)
   },
   {
     path: 'forgot-password',
     loadComponent: () =>
       import('./features/forgot-password/forgot-password.component')
-        .then((m) => m.ForgotPasswordComponent)
+        .then(m => m.ForgotPasswordComponent)
   },
   {
     path: 'reset-password',
     loadComponent: () =>
       import('./features/reset-password/reset-password.component')
-        .then((m) => m.ResetPasswordComponent)
+        .then(m => m.ResetPasswordComponent)
+  },
+  {
+    path: 'recipes/create',
+    canActivate: [
+      () => !!inject(HomeSessionService).token ||
+        inject(Router).createUrlTree(['/login'])
+    ],
+    loadComponent: () =>
+      import('./features/recipes/pages/create-recipe/create-recipe.component')
+        .then(m => m.CreateRecipeComponent)
   },
   {
     path: 'profile',
     loadChildren: () =>
-      import('./features/profile/profile.module').then((m) => m.ProfileModule)
+      import('./features/profile/profile.module').then(m => m.ProfileModule)
   },
   {
     path: 'map',
     loadChildren: () =>
-      import('./features/map/map.module').then((m) => m.MapModule)
+      import('./features/map/map.module').then(m => m.MapModule)
   },
   {
     path: 'inventory',
@@ -54,13 +64,13 @@ const routes: Routes = [
     ],
     loadComponent: () =>
       import('./features/inventory/inventory.component')
-        .then((m) => m.InventoryComponent)
+        .then(m => m.InventoryComponent)
   },
   {
     path: 'admin',
     canMatch: [adminGuard],
     loadChildren: () =>
-      import('./features/admin/admin.module').then((m) => m.AdminModule)
+      import('./features/admin/admin.module').then(m => m.AdminModule)
   }
 ];
 
