@@ -1,0 +1,42 @@
+<section class="reports">
+  <h1>My reports</h1>
+
+  @if (target(); as selected) {
+    <form class="report-card" (submit)="submit($event)">
+      <h2>Report {{ targetLabels[selected.targetType].toLowerCase() }}</h2>
+      <p>{{ selected.label }}</p>
+      <label for="report-reason">Reason</label>
+      <textarea id="report-reason" [formControl]="reason" required maxlength="2000" rows="4"></textarea>
+      @if (reasonError()) { <p role="alert">Enter a reason for the report.</p> }
+      <button type="submit" [disabled]="loading() || pending()">Submit report</button>
+      <a routerLink="/reports">Cancel</a>
+    </form>
+  }
+
+  @if (message()) { <p role="status">{{ message() }}</p> }
+  @if (actionError()) { <p role="alert">{{ actionError() }}</p> }
+
+  <button type="button" (click)="load()" [disabled]="loading() || pending()">Refresh reports</button>
+
+  @if (loading()) {
+    <p role="status">Loading reports…</p>
+  } @else if (loadError()) {
+    <p role="alert">{{ loadError() }}</p>
+  }
+
+  @for (report of reports(); track report.id) {
+    <article class="report-card">
+      <h2>{{ report.targetTitle }}</h2>
+      <p>{{ targetLabels[report.targetType] }} · {{ statusLabels[report.status] }} · {{ report.createdAt | date:'medium' }}</p>
+      <p>{{ report.reason }}</p>
+      @if (report.rejectionReason) {
+        <p><strong>Rejection reason</strong> {{ report.rejectionReason }}</p>
+      }
+      @if (report.status === 'NEW') {
+        <button type="button" (click)="withdraw(report)" [disabled]="loading() || pending()">Withdraw report</button>
+      }
+    </article>
+  } @empty {
+    @if (!loading() && !loadError()) { <p>You have no reports.</p> }
+  }
+</section>

@@ -1,0 +1,54 @@
+.reports {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.report-card {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border, #dce8de);
+  border-radius: 0.75rem;
+  background: var(--surface, #fff);
+}
+
+.report-card h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.report-card textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.6rem;
+  border: 1px solid #8fa596;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.reports button {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #8fa596;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--primary-dark, #276d3d);
+  font: inherit;
+  cursor: pointer;
+}
+
+.reports button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.report-card button + button,
+.report-card button + a {
+  margin-inline-start: 0.6rem;
+}
+
+.reports [role='alert'] {
+  color: #982323;
+}

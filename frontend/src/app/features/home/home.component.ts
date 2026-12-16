@@ -40,6 +40,10 @@ export class Home {
 
   protected selectedView: RecipeView = 'popular';
 
+  protected get isSignedIn(): boolean {
+    return !!this.session.token;
+  }
+
   protected readonly views: { id: RecipeView; label: string }[] = [
     { id: 'popular', label: 'Popular' },
     { id: 'latest', label: 'Latest' },

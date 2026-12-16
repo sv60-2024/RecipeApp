@@ -160,6 +160,13 @@
                     }
                   </ul>
                 }
+                @if (isSignedIn) {
+                  <a routerLink="/reports"
+                     [queryParams]="{ targetType: 'RECIPE', targetId: item.recipe.id, title: item.recipe.name }"
+                     [attr.aria-label]="'Report recipe ' + item.recipe.name">
+                    Report recipe
+                  </a>
+                }
               </article>
             </li>
           } @empty {
