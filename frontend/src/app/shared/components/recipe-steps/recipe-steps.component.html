@@ -1,0 +1,195 @@
+<section class="steps-section">
+
+  <div class="section-header">
+    <div>
+      <h2>Preparation Steps</h2>
+      <p>Add the steps needed to prepare your recipe.</p>
+    </div>
+
+    <button
+      type="button"
+      class="add-button"
+      [disabled]="disabled"
+      (click)="addStep()"
+    >
+      + Add Step
+    </button>
+  </div>
+
+  <div class="empty-state" *ngIf="steps.length === 0">
+    <p>No preparation steps added yet.</p>
+    <p>Click Add Step to start.</p>
+  </div>
+
+  <div
+    class="step-card"
+    *ngFor="let step of steps; let i = index"
+  >
+
+    <div class="step-header">
+
+      <h3>Step {{ i + 1 }}</h3>
+
+      <div class="step-actions">
+
+        <button
+          type="button"
+          class="move-button"
+          [disabled]="disabled || i === 0"
+          (click)="moveStepUp(i)"
+          aria-label="Move step up"
+        >
+          ↑
+        </button>
+
+        <button
+          type="button"
+          class="move-button"
+          [disabled]="disabled || i === steps.length - 1"
+          (click)="moveStepDown(i)"
+          aria-label="Move step down"
+        >
+          ↓
+        </button>
+
+        <button
+          type="button"
+          class="remove-button"
+          [disabled]="disabled"
+          (click)="removeStep(i)"
+        >
+          Remove
+        </button>
+
+      </div>
+    </div>
+
+    <div class="form-group">
+
+      <label [for]="'step-title-' + i">
+        Step Title *
+      </label>
+
+      <input
+        [id]="'step-title-' + i"
+        type="text"
+        [name]="'step-title-' + i"
+        [ngModel]="step.title"
+        (ngModelChange)="updateStep(i, 'title', $event)"
+        [disabled]="disabled"
+        placeholder="Enter step title"
+        maxlength="255"
+        required
+      />
+
+    </div>
+
+    <div class="form-group">
+
+      <label [for]="'step-explanation-' + i">
+        Explanation *
+      </label>
+
+      <textarea
+        [id]="'step-explanation-' + i"
+        [name]="'step-explanation-' + i"
+        [ngModel]="step.explanation"
+        (ngModelChange)="updateStep(i, 'explanation', $event)"
+        [disabled]="disabled"
+        placeholder="Describe what needs to be done"
+        rows="4"
+        required
+      ></textarea>
+
+    </div>
+
+    <div class="form-row">
+
+      <div class="form-group">
+
+        <label [for]="'step-type-' + i">
+          Preparation Type *
+        </label>
+
+        <select
+          [id]="'step-type-' + i"
+          [name]="'step-type-' + i"
+          [ngModel]="step.preparationType"
+          (ngModelChange)="onPreparationTypeChange(i, $event)"
+          [disabled]="disabled || preparationTypes.length === 0"
+          required
+        >
+
+          <option value="">
+            Select preparation type
+          </option>
+
+          <option
+            *ngFor="let type of preparationTypes"
+            [value]="type.value"
+          >
+            {{ type.label }}
+          </option>
+
+        </select>
+
+      </div>
+
+      <div
+        class="form-group"
+        *ngIf="requiresDuration(step.preparationType)"
+      >
+
+        <label [for]="'step-duration-' + i">
+          Duration (minutes) *
+        </label>
+
+        <input
+          [id]="'step-duration-' + i"
+          type="number"
+          [name]="'step-duration-' + i"
+          [ngModel]="step.durationMinutes"
+          (ngModelChange)="updateStep(i, 'durationMinutes', $event)"
+          [disabled]="disabled"
+          min="1"
+          step="1"
+          placeholder="Duration"
+          required
+        />
+
+      </div>
+
+    </div>
+
+    <div
+      class="validation-message"
+      *ngIf="!isStepValid(step)"
+    >
+      Complete all required step fields.
+    </div>
+
+  </div>
+
+  <div class="steps-footer" *ngIf="steps.length > 0">
+
+    <span>
+      Total steps: {{ steps.length }}
+    </span>
+
+    <span
+      class="valid-status"
+      *ngIf="areAllStepsValid()"
+    >
+      All steps are valid
+    </span>
+
+    <span
+      class="invalid-status"
+      *ngIf="!areAllStepsValid()"
+    >
+      Some steps are incomplete
+    </span>
+
+  </div>
+
+</section>
