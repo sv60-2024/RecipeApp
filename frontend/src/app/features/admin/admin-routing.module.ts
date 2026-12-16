@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { ADMIN_CATALOGS } from './admin-catalogs';
 import { Admin } from './admin.component';
 import { CatalogPage } from './catalog-page/catalog-page.component';
+import { AdminUsersComponent } from './admin-users/admin-users.component';
 
 const routes: Routes = [
   {
@@ -10,6 +11,7 @@ const routes: Routes = [
     component: Admin,
     children: [
       { path: '', redirectTo: ADMIN_CATALOGS[0].kind, pathMatch: 'full' },
+      { path: 'users', component: AdminUsersComponent },
       ...ADMIN_CATALOGS.map((catalog) => ({
         path: catalog.kind,
         component: CatalogPage,
