@@ -13,6 +13,11 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: ADMIN_CATALOGS[0].kind, pathMatch: 'full' },
       { path: 'users', component: AdminUsersComponent },
+      {
+        path: 'reports',
+        loadComponent: () =>
+          import('../reports/moderate-reports.component').then(m => m.ModerateReportsComponent),
+      },
       { path: 'proposals', component: AdminProposalsComponent },
       ...ADMIN_CATALOGS.map((catalog) => ({
         path: catalog.kind,

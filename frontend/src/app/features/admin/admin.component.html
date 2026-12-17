@@ -12,6 +12,11 @@
       Users
     </a>
 
+    <a mat-tab-link routerLink="reports" routerLinkActive #reportsLink="routerLinkActive"
+       [active]="reportsLink.isActive">
+      Reports
+    </a>
+
     <a
       mat-tab-link
       routerLink="proposals"
