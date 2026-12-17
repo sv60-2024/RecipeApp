@@ -91,6 +91,15 @@ const routes: Routes = [
     canMatch: [adminGuard],
     loadChildren: () =>
       import('./features/admin/admin.module').then(m => m.AdminModule)
+  },
+  {
+    path: 'reports',
+    canActivate: [
+      () => !!inject(HomeSessionService).token ||
+        inject(Router).createUrlTree(['/login'])
+    ],
+    loadComponent: () =>
+      import('./features/reports/my-reports.component').then(m => m.MyReportsComponent)
   }
 ];
 

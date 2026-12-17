@@ -12,6 +12,11 @@
       Users
     </a>
 
+    <a mat-tab-link routerLink="reports" routerLinkActive #reportsLink="routerLinkActive"
+       [active]="reportsLink.isActive">
+      Reports
+    </a>
+
     @for (catalog of catalogs; track catalog.kind) {
       <a
         mat-tab-link
