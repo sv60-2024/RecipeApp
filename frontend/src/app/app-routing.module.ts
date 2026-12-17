@@ -87,6 +87,16 @@ const routes: Routes = [
         .then(m => m.InventoryComponent)
   },
   {
+    path: 'proposals',
+    canActivate: [
+      () => !!inject(HomeSessionService).token ||
+        inject(Router).createUrlTree(['/login'])
+    ],
+    loadComponent: () =>
+      import('./features/proposals/proposals.component')
+        .then(m => m.ProposalsComponent)
+  },
+  {
     path: 'admin',
     canMatch: [adminGuard],
     loadChildren: () =>

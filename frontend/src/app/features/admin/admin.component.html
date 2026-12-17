@@ -17,6 +17,21 @@
       Reports
     </a>
 
+    <a
+      mat-tab-link
+      routerLink="proposals"
+      routerLinkActive
+      #proposalsLink="routerLinkActive"
+      [active]="proposalsLink.isActive"
+    >
+      Proposals
+      @if (pendingCount() > 0) {
+        <span class="pending-badge" [attr.aria-label]="pendingCount() + ' waiting'">
+          {{ pendingCount() }}
+        </span>
+      }
+    </a>
+
     @for (catalog of catalogs; track catalog.kind) {
       <a
         mat-tab-link

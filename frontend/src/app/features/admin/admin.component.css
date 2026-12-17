@@ -69,6 +69,27 @@
   white-space: nowrap;
 }
 
+/* Broj predloga koji čekaju odluku */
+
+.pending-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+
+  background: #36824c;
+  color: #ffffff;
+
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
 /* Material active tab indicator */
 
 .admin nav[mat-tab-nav-bar] {

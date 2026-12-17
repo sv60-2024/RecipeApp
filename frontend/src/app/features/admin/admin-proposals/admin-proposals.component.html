@@ -1,0 +1,68 @@
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+@if (success()) {
+  <p class="success" role="status">{{ success() }}</p>
+}
+
+@if (loading()) {
+  <p role="status">Loading proposals…</p>
+} @else if (loadFailed()) {
+  <p class="error" role="alert">Proposals could not be loaded.</p>
+  <button mat-stroked-button type="button" (click)="load()">Try again</button>
+} @else {
+  <h3>Waiting for a decision</h3>
+
+  <ul class="pending-list">
+    @for (proposal of pending(); track proposal.id) {
+      <li>
+        <div class="proposal-info">
+          <strong>{{ proposal.ingredientName }} → {{ proposal.proposedName }}</strong>
+          <span>
+            {{ proposal.proposer }} · now: {{ proposal.currentCategory ?? 'no category' }} ·
+            {{ proposal.createdAt | date: 'd.M.yyyy. HH:mm' }}
+          </span>
+          @if (proposal.explanation) {
+            <span class="explanation">“{{ proposal.explanation }}”</span>
+          }
+        </div>
+
+        <div class="decision-buttons">
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="busyId() !== null"
+            (click)="decide(proposal, 'accept')"
+            [attr.aria-label]="'Accept ' + proposal.proposedName"
+          >
+            Accept
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="busyId() !== null"
+            (click)="decide(proposal, 'reclassify')"
+            [attr.aria-label]="'Choose another category for ' + proposal.ingredientName"
+          >
+            Other category
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            class="reject"
+            [disabled]="busyId() !== null"
+            (click)="decide(proposal, 'reject')"
+            [attr.aria-label]="'Reject ' + proposal.proposedName"
+          >
+            Reject
+          </button>
+        </div>
+      </li>
+    } @empty {
+      <li class="empty">There are no proposals waiting for a decision.</li>
+    }
+  </ul>
+
+  <h3>Decided</h3>
+  <app-data-table [columns]="decidedColumns" [data]="decidedRows()"></app-data-table>
+}

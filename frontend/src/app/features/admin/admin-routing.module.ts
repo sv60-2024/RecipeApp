@@ -4,6 +4,7 @@ import { ADMIN_CATALOGS } from './admin-catalogs';
 import { Admin } from './admin.component';
 import { CatalogPage } from './catalog-page/catalog-page.component';
 import { AdminUsersComponent } from './admin-users/admin-users.component';
+import { AdminProposalsComponent } from './admin-proposals/admin-proposals.component';
 
 const routes: Routes = [
   {
@@ -17,6 +18,7 @@ const routes: Routes = [
         loadComponent: () =>
           import('../reports/moderate-reports.component').then(m => m.ModerateReportsComponent),
       },
+      { path: 'proposals', component: AdminProposalsComponent },
       ...ADMIN_CATALOGS.map((catalog) => ({
         path: catalog.kind,
         component: CatalogPage,
