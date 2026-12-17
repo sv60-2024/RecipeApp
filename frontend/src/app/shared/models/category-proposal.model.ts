@@ -3,10 +3,10 @@ export type ProposalStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'RECLASSIFIED
 
 // Tekst stanja za prikaz.
 export const PROPOSAL_STATUS_LABELS: Record<ProposalStatus, string> = {
-  PENDING: 'Čeka odluku',
-  ACCEPTED: 'Prihvaćen',
-  REJECTED: 'Odbijen',
-  RECLASSIFIED: 'Druga kategorija',
+  PENDING: 'Waiting for a decision',
+  ACCEPTED: 'Accepted',
+  REJECTED: 'Rejected',
+  RECLASSIFIED: 'Moved to another category',
 };
 
 // Predlog kako ga vraća backend.
