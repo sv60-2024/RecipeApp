@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import {
   CategoryProposal,
@@ -14,6 +14,9 @@ const API_URL = 'http://localhost:8080/api';
 export class CategoryProposalService {
   private readonly http = inject(HttpClient);
   private readonly session = inject(HomeSessionService);
+
+  // Broj predloga koji čekaju odluku; prikazuje se na admin tabu.
+  readonly pendingCount = signal(0);
 
   // ---------- Korisnik ----------
 
@@ -43,6 +46,13 @@ export class CategoryProposalService {
         headers: this.session.headers(),
       })
       .pipe(map((result) => result.count));
+  }
+
+  refreshPendingCount(): void {
+    this.countPending().subscribe({
+      next: (count) => this.pendingCount.set(count),
+      error: () => this.pendingCount.set(0),
+    });
   }
 
   accept(id: number, decision: ProposalDecision): Observable<CategoryProposal> {

@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>{{ title }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    <p>
+      <strong>{{ data.proposal.proposer }}</strong> proposes the category
+      <strong>{{ data.proposal.proposedName }}</strong> for
+      <strong>{{ data.proposal.ingredientName }}</strong>
+      (now: {{ data.proposal.currentCategory ?? 'no category' }}).
+    </p>
+    @if (data.proposal.explanation) {
+      <p>“{{ data.proposal.explanation }}”</p>
+    }
+
+    @if (data.action === 'accept') {
+      <mat-form-field appearance="outline">
+        <mat-label>Category name</mat-label>
+        <input matInput formControlName="categoryName" maxlength="50" cdkFocusInitial />
+        <mat-hint>If the category already exists, the ingredient is moved into it.</mat-hint>
+        @if (form.controls.categoryName.hasError('maxlength')) {
+          <mat-error>The name can have up to 50 characters.</mat-error>
+        } @else {
+          <mat-error>The name is required.</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    @if (data.action === 'reclassify') {
+      <mat-form-field appearance="outline">
+        <mat-label>Category</mat-label>
+        <mat-select formControlName="categoryId">
+          @for (category of data.categories; track category.id) {
+            <mat-option [value]="category.id">{{ category.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Choose a category.</mat-error>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Comment for the user (optional)</mat-label>
+      <textarea matInput formControlName="comment" maxlength="500" rows="3"></textarea>
+      @if (form.controls.comment.hasError('maxlength')) {
+        <mat-error>The comment can have up to 500 characters.</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit">{{ confirmLabel }}</button>
+  </mat-dialog-actions>
+</form>

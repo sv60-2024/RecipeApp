@@ -53,6 +53,13 @@ describe('CategoryProposalService', () => {
     expect(count).toBe(3);
   });
 
+  it('should keep the pending count for the admin tab', () => {
+    service.refreshPendingCount();
+
+    http.expectOne(`${api}/admin/category-proposals/pending-count`).flush({ count: 2 });
+    expect(service.pendingCount()).toBe(2);
+  });
+
   it('should send each decision to its own endpoint', () => {
     service.accept(1, { categoryName: 'Pečurke' }).subscribe();
     const accept = http.expectOne(`${api}/admin/category-proposals/1/accept`);
