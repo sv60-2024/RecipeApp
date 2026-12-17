@@ -24,17 +24,20 @@ public class CategoryProposalService {
     private final IngredientRepository ingredientRepository;
     private final IngredientCategoryRepository categoryRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public CategoryProposalService(
             CategoryProposalRepository proposalRepository,
             IngredientRepository ingredientRepository,
             IngredientCategoryRepository categoryRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            NotificationService notificationService
     ) {
         this.proposalRepository = proposalRepository;
         this.ingredientRepository = ingredientRepository;
         this.categoryRepository = categoryRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -62,6 +65,13 @@ public class CategoryProposalService {
                 clean(request.getExplanation()),
                 Instant.now()
         ));
+
+        notificationService.notifyAdmins(
+                NotificationType.CATEGORY_PROPOSAL_CREATED,
+                "Korisnik " + username + " predlaže kategoriju „" + proposedName
+                        + "” za namirnicu „" + ingredient.getName() + "”.",
+                "/admin/proposals"
+        );
 
         return toResponse(proposal);
     }
@@ -162,7 +172,30 @@ public class CategoryProposalService {
 
         proposal.decide(status, category, clean(comment), Instant.now());
 
+        notificationService.notifyUser(
+                proposal.getProposer(),
+                NotificationType.CATEGORY_PROPOSAL_DECIDED,
+                decisionMessage(proposal),
+                "/proposals"
+        );
+
         return toResponse(proposal);
+    }
+
+    // Tekst obaveštenja za autora predloga, prema odluci administratora.
+    private String decisionMessage(CategoryProposal proposal) {
+
+        String ingredient = proposal.getIngredient().getName();
+        String proposed = proposal.getProposedName();
+
+        return switch (proposal.getStatus()) {
+            case ACCEPTED -> "Predlog „" + proposed + "” je prihvaćen: namirnica „" + ingredient
+                    + "” je sada u kategoriji „" + proposal.getResultCategory().getName() + "”.";
+            case RECLASSIFIED -> "Za predlog „" + proposed + "” administrator je izabrao drugu kategoriju: namirnica „"
+                    + ingredient + "” je sada u kategoriji „" + proposal.getResultCategory().getName() + "”.";
+            case REJECTED -> "Predlog „" + proposed + "” za namirnicu „" + ingredient + "” je odbijen.";
+            case PENDING -> "Predlog „" + proposed + "” čeka odluku.";
+        };
     }
 
     private CategoryProposalResponse toResponse(CategoryProposal proposal) {
