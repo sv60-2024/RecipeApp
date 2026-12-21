@@ -49,7 +49,7 @@
       } @else {
         <div class="edit-form">
           <div class="picture-upload">
-            <label for="profilePicture"> Profile Picture </label>
+            <label for="profilePicture">Profile Picture</label>
 
             <input
               id="profilePicture"
@@ -59,7 +59,7 @@
               (change)="onPictureSelected($event)"
             />
 
-            <small> JPG or PNG, maximum 5 MB. </small>
+            <small>JPG or PNG, maximum 5 MB.</small>
 
             @if (isUploadingPicture) {
               <p>Uploading picture...</p>
@@ -123,6 +123,49 @@
       }
     </div>
   </article>
+
+  <section class="profile-recipes">
+    <header class="profile-recipes-header">
+      <h3>
+        {{ isOwnProfile(profile) ? 'My Published Recipes' : profile.username + "'s Recipes" }}
+      </h3>
+    </header>
+
+    @if (recipes$ | async; as recipeState) {
+      @if (recipeState.loading) {
+        <p>Loading recipes...</p>
+      } @else if (recipeState.error) {
+        <p class="error-message" role="alert">
+          {{ recipeState.error }}
+        </p>
+      } @else if (recipeState.recipes.length === 0) {
+        <p>No published recipes found for this user.</p>
+      } @else {
+        <div class="profile-recipe-grid">
+          @for (recipe of recipeState.recipes; track recipe.id) {
+            <article class="profile-recipe-card">
+              <h4>{{ recipe.name }}</h4>
+
+              <p>{{ recipe.description }}</p>
+
+              <div class="recipe-meta">
+                <span>{{ recipe.preparationMinutes }} min</span>
+                <span>{{ recipe.servings }} servings</span>
+              </div>
+
+              @if (isOwnProfile(profile)) {
+                <div class="recipe-actions">
+                  <a [routerLink]="['/recipes', recipe.id, 'edit']" class="edit-button">
+                    Edit Recipe
+                  </a>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      }
+    }
+  </section>
 } @else {
   @if (errorMessage) {
     <p class="error-message">{{ errorMessage }}</p>
