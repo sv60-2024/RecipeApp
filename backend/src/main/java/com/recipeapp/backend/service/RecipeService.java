@@ -115,6 +115,21 @@ public class RecipeService {
         return toResponse(recipe);
     }
 
+    @Transactional(readOnly = true)
+    public List<RecipeSummaryResponse> getRecipesByAuthor(String username) {
+        if (!userRepository.existsByUsername(username)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "User not found"
+            );
+        }
+
+        return recipeRepository.findAllByAuthorUsername(username)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     @Transactional
     public RecipeSummaryResponse updateRecipe(
             Long id,
