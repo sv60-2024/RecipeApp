@@ -36,6 +36,10 @@ public class Recipe {
     @OrderBy("id ASC")
     private List<RecipeIngredient> ingredients = new ArrayList<>();
 
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("stepOrder ASC")
+    private List<RecipeStep> steps = new ArrayList<>();
+
     @Embedded
     private RecipeOrigin origin;
 
@@ -65,6 +69,27 @@ public class Recipe {
 
     public void clearIngredients() {
         ingredients.clear();
+    }
+
+    public void addStep(
+            int stepOrder,
+            String title,
+            String description,
+            PreparationType preparationType,
+            Integer durationMinutes
+    ) {
+        steps.add(new RecipeStep(
+                this,
+                stepOrder,
+                title,
+                description,
+                preparationType,
+                durationMinutes
+        ));
+    }
+
+    public void clearSteps() {
+        steps.clear();
     }
 
     public Long getId() {
@@ -113,6 +138,10 @@ public class Recipe {
 
     public List<RecipeIngredient> getIngredients() {
         return ingredients;
+    }
+
+    public List<RecipeStep> getSteps() {
+        return steps;
     }
 
     public RecipeOrigin getOrigin() {
