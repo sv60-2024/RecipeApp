@@ -3,29 +3,56 @@
   <header class="page-header">
     <div>
       <h1>Create Recipe</h1>
-      <p>Create and organize your recipe.</p>
+      <p>Create and publish your recipe.</p>
     </div>
-    <a routerLink="/profile" class="back-link">Back to Profile</a>
+
+    <a routerLink="/profile" class="back-link">
+      Back to Profile
+    </a>
   </header>
 
-  <div class="loading-state" *ngIf="loading" role="status">
+  <div
+    class="loading-state"
+    *ngIf="loading"
+    role="status"
+  >
     Loading recipe catalogs and ingredients...
   </div>
 
-  <div class="error-message" role="alert" *ngIf="error">
-    {{ error }}
-    <button type="button" (click)="loadCatalogs()" [disabled]="loading">
-      Retry
-    </button>
+  <div
+    class="loading-state"
+    *ngIf="saving"
+    role="status"
+  >
+    Saving recipe and uploading photos...
   </div>
 
-  <div class="success-message" role="status" *ngIf="success">
+  <div
+    class="error-message"
+    role="alert"
+    *ngIf="error"
+  >
+    {{ error }}
+  </div>
+
+  <div
+    class="success-message"
+    role="status"
+    *ngIf="success"
+  >
     {{ success }}
   </div>
 
-  <section class="description-section">
+  <section
+    class="description-section"
+    *ngIf="createdRecipeId === null"
+  >
     <h2>Recipe Description</h2>
-    <label for="recipe-description">Description *</label>
+
+    <label for="recipe-description">
+      Description *
+    </label>
+
     <textarea
       id="recipe-description"
       name="description"
@@ -33,35 +60,95 @@
       maxlength="2000"
       [ngModel]="formData.description"
       (ngModelChange)="onDescriptionChange($event)"
+      [disabled]="saving"
       placeholder="Describe your recipe..."
       required
     ></textarea>
-    <small>{{ formData.description.length }} / 2000 characters</small>
+
+    <small>
+      {{ formData.description.length }} / 2000 characters
+    </small>
   </section>
 
-  <div class="backend-notice">
-    You can prepare and save your recipe as a local draft.
-    Publishing to the server will be enabled when full
-    recipe storage is supported. Photos are not retained
-    when saving a local draft.
-    Recipe categories and ingredient options require a valid login and a working backend.
+  <div
+    class="backend-notice"
+    *ngIf="createdRecipeId === null"
+  >
+    <p>
+      Your recipe will be saved to the server when you click
+      Create Recipe.
+    </p>
+
+    <p>
+      Recipe details, meal type, dish type, diet type,
+      ingredients, preparation steps, origin and recipe story
+      are included in the publishing request.
+    </p>
+
+    <p>
+      Main photos, additional photos and preparation step
+      photos are uploaded to the backend.
+    </p>
+
+    <p>
+      Video publishing is not supported yet.
+    </p>
+
+    <p>
+      You can also save your work as a local draft.
+      Selected files are not retained in local drafts.
+    </p>
   </div>
 
   <app-recipe-form
+    *ngIf="createdRecipeId === null"
     [formData]="formData"
     [catalogs]="catalogs"
-    submitLabel="Save Complete Draft"
+    [disabled]="saving || loading"
+    submitLabel="Create Recipe"
     (formDataChange)="onFormDataChange($event)"
     (formSubmit)="onSubmit($event)"
   ></app-recipe-form>
 
-  <div class="form-actions">
-    <button type="button" class="secondary-button" (click)="saveDraft()">
+  <div
+    class="form-actions"
+    *ngIf="createdRecipeId === null"
+  >
+    <button
+      type="button"
+      class="secondary-button"
+      (click)="saveDraft()"
+      [disabled]="saving"
+    >
       Save Draft
     </button>
-    <button type="button" class="discard-button" (click)="clearDraft()">
+
+    <button
+      type="button"
+      class="discard-button"
+      (click)="clearDraft()"
+      [disabled]="saving"
+    >
       Discard Draft
     </button>
+  </div>
+
+  <div
+    class="success-message"
+    *ngIf="createdRecipeId !== null && !saving"
+  >
+    <p>
+      Recipe ID: {{ createdRecipeId }}
+    </p>
+
+    <p>
+      Your recipe has been created.
+      You can now view it on your profile.
+    </p>
+
+    <a routerLink="/profile" class="back-link">
+      Go to Profile
+    </a>
   </div>
 
 </div>

@@ -123,19 +123,38 @@ export class RecipeFormComponent {
       return;
     }
 
-    const ingredients: RecipeIngredientInput[] =
-      this.formData.ingredients.map(
-        (ingredient: RecipeIngredientInput, i: number) =>
-          i === index
-            ? { ...ingredient, [field]: value }
-            : ingredient
-      );
+    const ingredient = this.formData.ingredients[index];
 
-    this.updateField('ingredients', ingredients);
+    if (!ingredient) {
+      return;
+    }
+
+    if (field === 'ingredientId') {
+      ingredient.ingredientId = value === null
+        ? null
+        : Number(value);
+    } else if (field === 'quantity') {
+      ingredient.quantity = value === null
+        ? null
+        : Number(value);
+    } else {
+      ingredient.unit = String(value ?? '');
+    }
+
+    this.updateField(
+      'ingredients',
+      [...this.formData.ingredients]
+    );
   }
 
   onIngredientSelected(index: number, value: number | null): void {
     if (this.disabled) {
+      return;
+    }
+
+    const ingredient = this.formData.ingredients[index];
+
+    if (!ingredient) {
       return;
     }
 
@@ -144,23 +163,17 @@ export class RecipeFormComponent {
 
     const selected: RecipeIngredientOption | undefined =
       this.catalogs.ingredients.find(
-        (ingredient: RecipeIngredientOption) =>
-          ingredient.id === ingredientId
+        (item: RecipeIngredientOption) =>
+          item.id === ingredientId
       );
 
-    const ingredients: RecipeIngredientInput[] =
-      this.formData.ingredients.map(
-        (ingredient: RecipeIngredientInput, i: number) =>
-          i === index
-            ? {
-                ...ingredient,
-                ingredientId,
-                unit: selected?.unit ?? ''
-              }
-            : ingredient
-      );
+    ingredient.ingredientId = ingredientId;
+    ingredient.unit = selected?.unit ?? '';
 
-    this.updateField('ingredients', ingredients);
+    this.updateField(
+      'ingredients',
+      [...this.formData.ingredients]
+    );
   }
 
   getIngredient(

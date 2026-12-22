@@ -1,20 +1,38 @@
 <main class="edit-recipe-page">
 
   <header class="page-header">
-
     <div>
       <h1>Edit Recipe</h1>
-      <p>Update your recipe information.</p>
+      <p>Update your recipe information, preparation steps and photos.</p>
     </div>
 
     <a routerLink="/recipes/mine" class="back-link">
       Back to My Recipes
     </a>
-
   </header>
 
-  <div class="loading" *ngIf="loading">
+  <div
+    class="loading"
+    *ngIf="loading"
+    role="status"
+  >
     Loading recipe...
+  </div>
+
+  <div
+    class="loading"
+    *ngIf="saving"
+    role="status"
+  >
+    Saving recipe changes and uploading photos...
+  </div>
+
+  <div
+    class="loading"
+    *ngIf="deleting"
+    role="status"
+  >
+    Deleting recipe...
   </div>
 
   <div
@@ -36,11 +54,35 @@
   <ng-container *ngIf="!loading && allowed">
 
     <div class="notice">
-      You can edit your recipe using the same form as recipe creation.
-      The current server saves the recipe name, description,
-      preparation time, servings and ingredients.
-      Other fields will be connected through the corresponding
-      backend functionality.
+      <p>
+        You can update your recipe information, ingredients,
+        preparation steps, meal type, dish type, diet type,
+        origin and recipe story.
+      </p>
+
+      <p>
+        Changes are sent to the backend and saved in the database.
+      </p>
+
+      <p>
+        You can upload additional recipe photos and photos
+        for individual preparation steps.
+      </p>
+
+      <p>
+        Changing existing preparation steps replaces their stored
+        records and may remove previously uploaded step photos.
+      </p>
+
+      <p>
+        Existing recipe photos are preserved.
+        Replacing or deleting individual stored photos is not
+        supported yet.
+      </p>
+
+      <p>
+        Video publishing is not supported yet.
+      </p>
     </div>
 
     <section class="description-section">
@@ -63,6 +105,171 @@
         required
       ></textarea>
 
+      <small>
+        {{ formData.description.length }} / 2000 characters
+      </small>
+
+    </section>
+
+    <section class="form-section stored-photos-section">
+
+      <h2>Saved Recipe Photos</h2>
+
+      <p>
+        These photos are already stored on the server.
+        New photos can be selected in the recipe form below.
+      </p>
+
+      <div
+        class="loading"
+        *ngIf="loadingPhotos"
+        role="status"
+      >
+        Loading saved photos...
+      </div>
+
+      <div
+        class="error-message"
+        *ngIf="photoError"
+        role="alert"
+      >
+        {{ photoError }}
+      </div>
+
+      <ng-container *ngIf="!loadingPhotos && !photoError">
+
+        <div class="saved-main-photo">
+
+          <h3>Main Photo</h3>
+
+          <div *ngIf="mainPhoto as photo; else noMainPhoto">
+
+            <img
+              [appAuthenticatedImage]="getPhotoUrl(photo)"
+              [alt]="'Main photo: ' + (photo.originalFileName || formData.title)"
+              class="saved-photo-preview"
+              loading="lazy"
+            />
+
+            <p>
+              {{ photo.originalFileName || 'Main photo' }}
+            </p>
+
+            <span class="photo-badge">
+              Main Photo
+            </span>
+
+          </div>
+
+          <ng-template #noMainPhoto>
+            <p>No main photo has been uploaded yet.</p>
+          </ng-template>
+
+        </div>
+
+        <div class="saved-additional-photos">
+
+          <h3>Additional Photos</h3>
+
+          <p *ngIf="additionalPhotos.length === 0">
+            No additional photos have been uploaded.
+          </p>
+
+          <div
+            class="saved-photo-grid"
+            *ngIf="additionalPhotos.length > 0"
+          >
+
+            <div
+              class="saved-photo-item"
+              *ngFor="let photo of additionalPhotos"
+            >
+
+              <img
+                [appAuthenticatedImage]="getPhotoUrl(photo)"
+                [alt]="photo.originalFileName || 'Recipe photo'"
+                class="saved-photo-preview"
+                loading="lazy"
+              />
+
+              <p>
+                {{ photo.originalFileName || 'Additional photo' }}
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </ng-container>
+
+    </section>
+
+    <section class="form-section stored-step-photos-section">
+
+      <h2>Saved Preparation Step Photos</h2>
+
+      <p>
+        These photos belong to individual preparation steps.
+      </p>
+
+      <div
+        class="loading"
+        *ngIf="loadingPhotos"
+        role="status"
+      >
+        Loading preparation step photos...
+      </div>
+
+      <ng-container *ngIf="!loadingPhotos && !photoError">
+
+        <p *ngIf="storedStepPhotos.length === 0">
+          No preparation steps found.
+        </p>
+
+        <div
+          class="saved-step-photo-group"
+          *ngFor="let step of storedStepPhotos"
+        >
+
+          <h3>
+            Step {{ step.stepOrder }}: {{ step.stepTitle }}
+          </h3>
+
+          <p *ngIf="step.photos.length === 0">
+            No saved photos for this step.
+          </p>
+
+          <div
+            class="saved-photo-grid"
+            *ngIf="step.photos.length > 0"
+          >
+
+            <div
+              class="saved-photo-item"
+              *ngFor="let photo of step.photos"
+            >
+
+              <img
+                [appAuthenticatedImage]="getPhotoUrl(photo)"
+                [alt]="photo.originalFileName || step.stepTitle"
+                class="saved-photo-preview"
+                loading="lazy"
+              />
+
+              <p>
+                {{ photo.originalFileName || 'Step photo' }}
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </ng-container>
+
     </section>
 
     <app-recipe-form
@@ -79,9 +286,12 @@
 
       <div>
         <h2>Delete Recipe</h2>
+
         <p>
           Deleting a recipe is permanent and cannot be undone.
+          Its preparation steps and uploaded photos will also be removed.
         </p>
+
       </div>
 
       <button

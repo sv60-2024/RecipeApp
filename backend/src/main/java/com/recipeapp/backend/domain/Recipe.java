@@ -7,7 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "recipes", indexes = @Index(name = "idx_recipe_published", columnList = "published_at"))
+@Table(
+        name = "recipes",
+        indexes = @Index(
+                name = "idx_recipe_published",
+                columnList = "published_at"
+        )
+)
 public class Recipe {
 
     @Id
@@ -32,11 +38,34 @@ public class Recipe {
     @Column(nullable = false)
     private Instant publishedAt;
 
-    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "meal_type_id")
+    private MealType mealType;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dish_type_id")
+    private DishType dishType;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "diet_type_id")
+    private DietType dietType;
+
+    @Column(name = "story", length = 2000)
+    private String story;
+
+    @OneToMany(
+            mappedBy = "recipe",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
     @OrderBy("id ASC")
     private List<RecipeIngredient> ingredients = new ArrayList<>();
 
-    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(
+            mappedBy = "recipe",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
     @OrderBy("stepOrder ASC")
     private List<RecipeStep> steps = new ArrayList<>();
 
@@ -53,8 +82,14 @@ public class Recipe {
     protected Recipe() {
     }
 
-    public Recipe(String name, String description, User author, int preparationMinutes,
-                  int servings, Instant publishedAt) {
+    public Recipe(
+            String name,
+            String description,
+            User author,
+            int preparationMinutes,
+            int servings,
+            Instant publishedAt
+    ) {
         this.name = name;
         this.description = description;
         this.author = author;
@@ -63,8 +98,19 @@ public class Recipe {
         this.publishedAt = publishedAt;
     }
 
-    public void addIngredient(Ingredient ingredient, BigDecimal quantity, QuantityUnit unit) {
-        ingredients.add(new RecipeIngredient(this, ingredient, quantity, unit));
+    public void addIngredient(
+            Ingredient ingredient,
+            BigDecimal quantity,
+            QuantityUnit unit
+    ) {
+        ingredients.add(
+                new RecipeIngredient(
+                        this,
+                        ingredient,
+                        quantity,
+                        unit
+                )
+        );
     }
 
     public void clearIngredients() {
@@ -78,14 +124,16 @@ public class Recipe {
             PreparationType preparationType,
             Integer durationMinutes
     ) {
-        steps.add(new RecipeStep(
-                this,
-                stepOrder,
-                title,
-                description,
-                preparationType,
-                durationMinutes
-        ));
+        steps.add(
+                new RecipeStep(
+                        this,
+                        stepOrder,
+                        title,
+                        description,
+                        preparationType,
+                        durationMinutes
+                )
+        );
     }
 
     public void clearSteps() {
@@ -136,6 +184,38 @@ public class Recipe {
         return publishedAt;
     }
 
+    public MealType getMealType() {
+        return mealType;
+    }
+
+    public void setMealType(MealType mealType) {
+        this.mealType = mealType;
+    }
+
+    public DishType getDishType() {
+        return dishType;
+    }
+
+    public void setDishType(DishType dishType) {
+        this.dishType = dishType;
+    }
+
+    public DietType getDietType() {
+        return dietType;
+    }
+
+    public void setDietType(DietType dietType) {
+        this.dietType = dietType;
+    }
+
+    public String getStory() {
+        return story;
+    }
+
+    public void setStory(String story) {
+        this.story = story;
+    }
+
     public List<RecipeIngredient> getIngredients() {
         return ingredients;
     }
@@ -164,7 +244,9 @@ public class Recipe {
         return modificationExplanation;
     }
 
-    public void setModificationExplanation(String modificationExplanation) {
+    public void setModificationExplanation(
+            String modificationExplanation
+    ) {
         this.modificationExplanation = modificationExplanation;
     }
 }
