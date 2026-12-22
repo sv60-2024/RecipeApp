@@ -1,6 +1,7 @@
 package com.recipeapp.backend.service;
 
 import com.recipeapp.backend.domain.Ingredient;
+import com.recipeapp.backend.domain.RecipeOrigin;
 import com.recipeapp.backend.domain.Recipe;
 import com.recipeapp.backend.domain.RecipeIngredient;
 import com.recipeapp.backend.domain.RecipeStep;
@@ -13,6 +14,9 @@ import com.recipeapp.backend.dto.RecipeStepResponse;
 import com.recipeapp.backend.dto.RecipeSummaryResponse;
 import com.recipeapp.backend.repository.FavoriteRecipeRepository;
 import com.recipeapp.backend.repository.IngredientRepository;
+import com.recipeapp.backend.repository.MealTypeRepository;
+import com.recipeapp.backend.repository.DishTypeRepository;
+import com.recipeapp.backend.repository.DietTypeRepository;
 import com.recipeapp.backend.repository.RecipeRatingRepository;
 import com.recipeapp.backend.repository.RecipeRepository;
 import com.recipeapp.backend.repository.UserRepository;
@@ -37,6 +41,9 @@ public class RecipeService {
     private final FavoriteRecipeRepository favoriteRecipeRepository;
     private final RecipeRatingRepository recipeRatingRepository;
     private final RecipePhotoService recipePhotoService;
+    private final MealTypeRepository mealTypeRepository;
+    private final DishTypeRepository dishTypeRepository;
+    private final DietTypeRepository dietTypeRepository;
 
     public RecipeService(
             RecipeRepository recipeRepository,
@@ -44,7 +51,10 @@ public class RecipeService {
             UserRepository userRepository,
             FavoriteRecipeRepository favoriteRecipeRepository,
             RecipeRatingRepository recipeRatingRepository,
-            RecipePhotoService recipePhotoService
+            RecipePhotoService recipePhotoService,
+            MealTypeRepository mealTypeRepository,
+            DishTypeRepository dishTypeRepository,
+            DietTypeRepository dietTypeRepository
     ) {
         this.recipeRepository = recipeRepository;
         this.ingredientRepository = ingredientRepository;
@@ -52,6 +62,9 @@ public class RecipeService {
         this.favoriteRecipeRepository = favoriteRecipeRepository;
         this.recipeRatingRepository = recipeRatingRepository;
         this.recipePhotoService = recipePhotoService;
+        this.mealTypeRepository = mealTypeRepository;
+        this.dishTypeRepository = dishTypeRepository;
+        this.dietTypeRepository = dietTypeRepository;
     }
 
     @Transactional
@@ -114,6 +127,7 @@ public class RecipeService {
         );
 
         recipe.setOriginalRecipe(originalRecipe);
+        applyAdditionalFields(recipe, request);
 
         if (originalRecipe != null) {
             recipe.setModificationExplanation(
@@ -281,6 +295,7 @@ public class RecipeService {
         recipe.setDescription(request.getDescription().trim());
         recipe.setPreparationMinutes(request.getPreparationMinutes());
         recipe.setServings(request.getServings());
+        applyAdditionalFields(recipe, request);
 
         if (recipe.getOriginalRecipe() != null
                 && request.getModificationExplanation() != null) {
@@ -358,6 +373,65 @@ public class RecipeService {
         recipeRatingRepository.deleteAllByRecipeId(id);
 
         recipeRepository.delete(recipe);
+    }
+
+    private void applyAdditionalFields(Recipe recipe, RecipeRequest request) {
+        if (request.getMealTypeId() != null) {
+            recipe.setMealType(mealTypeRepository.findById(request.getMealTypeId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Meal type not found: " + request.getMealTypeId()
+                    )));
+        }
+
+        if (request.getDishTypeId() != null) {
+            recipe.setDishType(dishTypeRepository.findById(request.getDishTypeId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Dish type not found: " + request.getDishTypeId()
+                    )));
+        }
+
+        if (request.getDietTypeId() != null) {
+            recipe.setDietType(dietTypeRepository.findById(request.getDietTypeId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Diet type not found: " + request.getDietTypeId()
+                    )));
+        }
+
+        if (request.getStory() != null) {
+            recipe.setStory(normalizeOptionalText(request.getStory()));
+        }
+
+        if (request.getOriginCountry() != null
+                || request.getOriginRegion() != null
+                || request.getOriginCity() != null) {
+            RecipeOrigin previous = recipe.getOrigin();
+            String country = request.getOriginCountry() == null
+                    ? previous == null ? null : previous.getCountry()
+                    : normalizeOptionalText(request.getOriginCountry());
+            String region = request.getOriginRegion() == null
+                    ? previous == null ? null : previous.getRegion()
+                    : normalizeOptionalText(request.getOriginRegion());
+            String city = request.getOriginCity() == null
+                    ? previous == null ? null : previous.getCity()
+                    : normalizeOptionalText(request.getOriginCity());
+            Double latitude = previous == null ? null : previous.getLatitude();
+            Double longitude = previous == null ? null : previous.getLongitude();
+
+            if (country == null && region == null && city == null) {
+                recipe.setOrigin(null);
+            } else {
+                recipe.setOrigin(new RecipeOrigin(
+                        country, region, city, latitude, longitude
+                ));
+            }
+        }
+    }
+
+    private String normalizeOptionalText(String text) {
+        return text == null || text.isBlank() ? null : text.trim();
     }
 
     private void validateSteps(List<RecipeStepRequest> steps) {
@@ -468,6 +542,26 @@ public class RecipeService {
                 .toList();
 
         response.setSteps(steps);
+
+        if (recipe.getMealType() != null) {
+            response.setMealTypeId(recipe.getMealType().getId());
+        }
+
+        if (recipe.getDishType() != null) {
+            response.setDishTypeId(recipe.getDishType().getId());
+        }
+
+        if (recipe.getDietType() != null) {
+            response.setDietTypeId(recipe.getDietType().getId());
+        }
+
+        response.setStory(recipe.getStory());
+
+        if (recipe.getOrigin() != null) {
+            response.setOriginCountry(recipe.getOrigin().getCountry());
+            response.setOriginRegion(recipe.getOrigin().getRegion());
+            response.setOriginCity(recipe.getOrigin().getCity());
+        }
 
         if (recipe.getOriginalRecipe() != null) {
             response.setOriginalRecipeId(

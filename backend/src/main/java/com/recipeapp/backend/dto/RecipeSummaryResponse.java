@@ -17,6 +17,16 @@ public class RecipeSummaryResponse {
 
     private List<RecipeStepResponse> steps = new ArrayList<>();
 
+    private Long mealTypeId;
+    private Long dishTypeId;
+    private Long dietTypeId;
+
+    private String originCountry;
+    private String originRegion;
+    private String originCity;
+
+    private String story;
+
     private Long originalRecipeId;
     private String originalRecipeName;
     private String modificationExplanation;
@@ -114,6 +124,62 @@ public class RecipeSummaryResponse {
 
     public void setSteps(List<RecipeStepResponse> steps) {
         this.steps = steps == null ? new ArrayList<>() : steps;
+    }
+
+    public Long getMealTypeId() {
+        return mealTypeId;
+    }
+
+    public void setMealTypeId(Long mealTypeId) {
+        this.mealTypeId = mealTypeId;
+    }
+
+    public Long getDishTypeId() {
+        return dishTypeId;
+    }
+
+    public void setDishTypeId(Long dishTypeId) {
+        this.dishTypeId = dishTypeId;
+    }
+
+    public Long getDietTypeId() {
+        return dietTypeId;
+    }
+
+    public void setDietTypeId(Long dietTypeId) {
+        this.dietTypeId = dietTypeId;
+    }
+
+    public String getOriginCountry() {
+        return originCountry;
+    }
+
+    public void setOriginCountry(String originCountry) {
+        this.originCountry = originCountry;
+    }
+
+    public String getOriginRegion() {
+        return originRegion;
+    }
+
+    public void setOriginRegion(String originRegion) {
+        this.originRegion = originRegion;
+    }
+
+    public String getOriginCity() {
+        return originCity;
+    }
+
+    public void setOriginCity(String originCity) {
+        this.originCity = originCity;
+    }
+
+    public String getStory() {
+        return story;
+    }
+
+    public void setStory(String story) {
+        this.story = story;
     }
 
     public Long getOriginalRecipeId() {

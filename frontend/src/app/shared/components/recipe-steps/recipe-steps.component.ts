@@ -13,6 +13,8 @@ import {
   RecipeStep
 } from '../../models/recipe-step.model';
 
+import { PREPARATION_TYPES } from '../../models/preparation-types';
+
 @Component({
   selector: 'app-recipe-steps',
   standalone: true,
@@ -24,7 +26,7 @@ export class RecipeStepsComponent {
 
   @Input() steps: RecipeStep[] = [];
 
-  @Input() preparationTypes: PreparationType[] = [];
+  @Input() preparationTypes: PreparationType[] = PREPARATION_TYPES;
 
   @Input() disabled = false;
 
@@ -43,7 +45,10 @@ export class RecipeStepsComponent {
       photos: []
     };
 
-    this.emitChanges([...this.steps, newStep]);
+    this.emitChanges([
+      ...this.steps,
+      newStep
+    ]);
   }
 
   removeStep(index: number): void {
@@ -59,7 +64,11 @@ export class RecipeStepsComponent {
   }
 
   moveStepUp(index: number): void {
-    if (this.disabled || index <= 0 || index >= this.steps.length) {
+    if (
+      this.disabled ||
+      index <= 0 ||
+      index >= this.steps.length
+    ) {
       return;
     }
 
@@ -107,24 +116,41 @@ export class RecipeStepsComponent {
       return;
     }
 
-    const updatedSteps = this.steps.map(
-      (step, currentIndex) => {
-        if (currentIndex !== index) {
-          return step;
-        }
+    const step = this.steps[index];
 
-        return {
-          ...step,
-          [field]: value
-        };
-      }
-    );
+    if (!step) {
+      return;
+    }
 
-    this.emitChanges(updatedSteps);
+    if (field === 'title') {
+      step.title = String(value ?? '');
+    } else if (field === 'explanation') {
+      step.explanation = String(value ?? '');
+    } else if (field === 'preparationType') {
+      step.preparationType = String(value ?? '');
+    } else if (field === 'durationMinutes') {
+      step.durationMinutes =
+        value === null || value === ''
+          ? null
+          : Number(value);
+    } else if (field === 'photos' && Array.isArray(value)) {
+      step.photos = value as File[];
+    }
+
+    this.emitChanges([...this.steps]);
   }
 
-  onPreparationTypeChange(index: number, value: string): void {
+  onPreparationTypeChange(
+    index: number,
+    value: string
+  ): void {
     if (this.disabled) {
+      return;
+    }
+
+    const step = this.steps[index];
+
+    if (!step) {
       return;
     }
 
@@ -132,23 +158,13 @@ export class RecipeStepsComponent {
       type => type.value === value
     );
 
-    const updatedSteps = this.steps.map(
-      (step, currentIndex) => {
-        if (currentIndex !== index) {
-          return step;
-        }
+    step.preparationType = value;
 
-        return {
-          ...step,
-          preparationType: value,
-          durationMinutes: selectedType?.requiresDuration
-            ? step.durationMinutes
-            : null
-        };
-      }
-    );
+    if (selectedType && !selectedType.requiresDuration) {
+      step.durationMinutes = null;
+    }
 
-    this.emitChanges(updatedSteps);
+    this.emitChanges([...this.steps]);
   }
 
   requiresDuration(typeValue: string): boolean {
@@ -179,7 +195,7 @@ export class RecipeStepsComponent {
     if (type.requiresDuration) {
       return (
         step.durationMinutes !== null &&
-        Number.isFinite(step.durationMinutes) &&
+        Number.isInteger(step.durationMinutes) &&
         step.durationMinutes > 0
       );
     }
@@ -188,7 +204,9 @@ export class RecipeStepsComponent {
   }
 
   areAllStepsValid(): boolean {
-    return this.steps.every(step => this.isStepValid(step));
+    return this.steps.every(
+      step => this.isStepValid(step)
+    );
   }
 
   private emitChanges(steps: RecipeStep[]): void {
