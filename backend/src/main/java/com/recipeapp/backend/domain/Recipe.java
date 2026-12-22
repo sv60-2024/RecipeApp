@@ -39,6 +39,13 @@ public class Recipe {
     @Embedded
     private RecipeOrigin origin;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "original_recipe_id")
+    private Recipe originalRecipe;
+
+    @Column(name = "modification_explanation", length = 2000)
+    private String modificationExplanation;
+
     protected Recipe() {
     }
 
@@ -114,5 +121,21 @@ public class Recipe {
 
     public void setOrigin(RecipeOrigin origin) {
         this.origin = origin;
+    }
+
+    public Recipe getOriginalRecipe() {
+        return originalRecipe;
+    }
+
+    public void setOriginalRecipe(Recipe originalRecipe) {
+        this.originalRecipe = originalRecipe;
+    }
+
+    public String getModificationExplanation() {
+        return modificationExplanation;
+    }
+
+    public void setModificationExplanation(String modificationExplanation) {
+        this.modificationExplanation = modificationExplanation;
     }
 }

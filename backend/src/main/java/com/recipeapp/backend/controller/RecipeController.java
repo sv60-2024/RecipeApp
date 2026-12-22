@@ -48,6 +48,16 @@ public class RecipeController {
         return ResponseEntity.ok(recipes);
     }
 
+    @GetMapping("/{id}/modifications")
+    public ResponseEntity<List<RecipeSummaryResponse>> getRecipeModifications(
+            @PathVariable Long id
+    ) {
+        List<RecipeSummaryResponse> modifications =
+                recipeService.getRecipeModifications(id);
+
+        return ResponseEntity.ok(modifications);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<RecipeSummaryResponse> getRecipe(
             @PathVariable Long id

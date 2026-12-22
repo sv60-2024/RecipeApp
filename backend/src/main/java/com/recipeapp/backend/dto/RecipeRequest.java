@@ -29,6 +29,11 @@ public class RecipeRequest {
     @NotEmpty
     private List<RecipeIngredientRequest> ingredients = new ArrayList<>();
 
+    private Long originalRecipeId;
+
+    @Size(max = 2000)
+    private String modificationExplanation;
+
     public RecipeRequest() {
     }
 
@@ -70,5 +75,21 @@ public class RecipeRequest {
 
     public void setIngredients(List<RecipeIngredientRequest> ingredients) {
         this.ingredients = ingredients;
+    }
+
+    public Long getOriginalRecipeId() {
+        return originalRecipeId;
+    }
+
+    public void setOriginalRecipeId(Long originalRecipeId) {
+        this.originalRecipeId = originalRecipeId;
+    }
+
+    public String getModificationExplanation() {
+        return modificationExplanation;
+    }
+
+    public void setModificationExplanation(String modificationExplanation) {
+        this.modificationExplanation = modificationExplanation;
     }
 }

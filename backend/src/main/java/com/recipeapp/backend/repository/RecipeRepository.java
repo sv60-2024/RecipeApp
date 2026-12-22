@@ -21,4 +21,17 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
     List<Recipe> findAllByAuthorUsername(@Param("username") String username);
 
     Optional<Recipe> findByAuthor_UsernameAndName(String username, String name);
+
+    @EntityGraph(attributePaths = {
+            "author",
+            "ingredients",
+            "ingredients.ingredient",
+            "originalRecipe"
+    })
+    @Query("select distinct r from Recipe r where r.originalRecipe.id = :originalRecipeId order by r.publishedAt desc, r.id desc")
+    List<Recipe> findModificationsByOriginalRecipeId(
+            @Param("originalRecipeId") Long originalRecipeId
+    );
+
+    boolean existsByOriginalRecipe_Id(Long originalRecipeId);
 }

@@ -8,7 +8,9 @@ import com.recipeapp.backend.dto.IngredientAmountResponse;
 import com.recipeapp.backend.dto.RecipeIngredientRequest;
 import com.recipeapp.backend.dto.RecipeRequest;
 import com.recipeapp.backend.dto.RecipeSummaryResponse;
+import com.recipeapp.backend.repository.FavoriteRecipeRepository;
 import com.recipeapp.backend.repository.IngredientRepository;
+import com.recipeapp.backend.repository.RecipeRatingRepository;
 import com.recipeapp.backend.repository.RecipeRepository;
 import com.recipeapp.backend.repository.UserRepository;
 
@@ -28,15 +30,21 @@ public class RecipeService {
     private final RecipeRepository recipeRepository;
     private final IngredientRepository ingredientRepository;
     private final UserRepository userRepository;
+    private final FavoriteRecipeRepository favoriteRecipeRepository;
+    private final RecipeRatingRepository recipeRatingRepository;
 
     public RecipeService(
             RecipeRepository recipeRepository,
             IngredientRepository ingredientRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            FavoriteRecipeRepository favoriteRecipeRepository,
+            RecipeRatingRepository recipeRatingRepository
     ) {
         this.recipeRepository = recipeRepository;
         this.ingredientRepository = ingredientRepository;
         this.userRepository = userRepository;
+        this.favoriteRecipeRepository = favoriteRecipeRepository;
+        this.recipeRatingRepository = recipeRatingRepository;
     }
 
     @Transactional
@@ -67,6 +75,26 @@ public class RecipeService {
             );
         }
 
+        Recipe originalRecipe = null;
+
+        if (request.getOriginalRecipeId() != null) {
+            originalRecipe = recipeRepository
+                    .findById(request.getOriginalRecipeId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Original recipe not found"
+                    ));
+        }
+
+        if (originalRecipe == null
+                && request.getModificationExplanation() != null
+                && !request.getModificationExplanation().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Modification explanation requires an original recipe"
+            );
+        }
+
         Recipe recipe = new Recipe(
                 request.getName().trim(),
                 request.getDescription().trim(),
@@ -75,6 +103,14 @@ public class RecipeService {
                 request.getServings(),
                 Instant.now()
         );
+
+        recipe.setOriginalRecipe(originalRecipe);
+
+        if (originalRecipe != null) {
+            recipe.setModificationExplanation(
+                    normalizeExplanation(request.getModificationExplanation())
+            );
+        }
 
         Set<Long> ingredientIds = new HashSet<>();
 
@@ -101,6 +137,7 @@ public class RecipeService {
         }
 
         Recipe savedRecipe = recipeRepository.save(recipe);
+
         return toResponse(savedRecipe);
     }
 
@@ -125,6 +162,22 @@ public class RecipeService {
         }
 
         return recipeRepository.findAllByAuthorUsername(username)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<RecipeSummaryResponse> getRecipeModifications(Long recipeId) {
+        if (!recipeRepository.existsById(recipeId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Recipe not found"
+            );
+        }
+
+        return recipeRepository
+                .findModificationsByOriginalRecipeId(recipeId)
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -161,6 +214,28 @@ public class RecipeService {
                     }
                 });
 
+        if (request.getOriginalRecipeId() != null) {
+            Long existingOriginalId = recipe.getOriginalRecipe() == null
+                    ? null
+                    : recipe.getOriginalRecipe().getId();
+
+            if (!request.getOriginalRecipeId().equals(existingOriginalId)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Original recipe cannot be changed when editing"
+                );
+            }
+        }
+
+        if (recipe.getOriginalRecipe() == null
+                && request.getModificationExplanation() != null
+                && !request.getModificationExplanation().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Modification explanation requires an original recipe"
+            );
+        }
+
         Set<Long> ingredientIds = new HashSet<>();
 
         for (RecipeIngredientRequest item : request.getIngredients()) {
@@ -184,6 +259,13 @@ public class RecipeService {
         recipe.setPreparationMinutes(request.getPreparationMinutes());
         recipe.setServings(request.getServings());
 
+        if (recipe.getOriginalRecipe() != null
+                && request.getModificationExplanation() != null) {
+            recipe.setModificationExplanation(
+                    normalizeExplanation(request.getModificationExplanation())
+            );
+        }
+
         recipe.clearIngredients();
 
         for (RecipeIngredientRequest item : request.getIngredients()) {
@@ -202,6 +284,7 @@ public class RecipeService {
         }
 
         Recipe savedRecipe = recipeRepository.save(recipe);
+
         return toResponse(savedRecipe);
     }
 
@@ -220,6 +303,17 @@ public class RecipeService {
             );
         }
 
+        if (recipeRepository.existsByOriginalRecipe_Id(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete a recipe that has modifications"
+            );
+        }
+
+        favoriteRecipeRepository.deleteAllByRecipeId(id);
+
+        recipeRatingRepository.deleteAllByRecipeId(id);
+
         recipeRepository.delete(recipe);
     }
 
@@ -230,7 +324,7 @@ public class RecipeService {
                         .map(this::toIngredientResponse)
                         .toList();
 
-        return new RecipeSummaryResponse(
+        RecipeSummaryResponse response = new RecipeSummaryResponse(
                 recipe.getId(),
                 recipe.getName(),
                 recipe.getDescription(),
@@ -240,6 +334,22 @@ public class RecipeService {
                 recipe.getPublishedAt(),
                 ingredients
         );
+
+        if (recipe.getOriginalRecipe() != null) {
+            response.setOriginalRecipeId(
+                    recipe.getOriginalRecipe().getId()
+            );
+
+            response.setOriginalRecipeName(
+                    recipe.getOriginalRecipe().getName()
+            );
+
+            response.setModificationExplanation(
+                    recipe.getModificationExplanation()
+            );
+        }
+
+        return response;
     }
 
     private IngredientAmountResponse toIngredientResponse(
@@ -251,5 +361,13 @@ public class RecipeService {
                 ingredient.getQuantity(),
                 ingredient.getUnit().getSymbol()
         );
+    }
+
+    private String normalizeExplanation(String explanation) {
+        if (explanation == null || explanation.isBlank()) {
+            return null;
+        }
+
+        return explanation.trim();
     }
 }
