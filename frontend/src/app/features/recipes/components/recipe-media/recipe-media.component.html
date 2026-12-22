@@ -1,0 +1,246 @@
+<section class="recipe-media">
+  <div class="media-header">
+    <h3>Recipe Photos & Video</h3>
+    <p>
+      Add a main photo, additional photos and an optional video to help
+      readers see your recipe and its preparation.
+    </p>
+  </div>
+
+  @if (errorMessage) {
+    <div class="media-error" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="media-section">
+    <div class="section-heading">
+      <h4>Main Photo</h4>
+      <span class="media-label">Main image</span>
+    </div>
+
+    <p class="section-description">
+      Choose the main photo that will represent your recipe.
+    </p>
+
+    <div
+      class="drop-zone"
+      [class.dragging]="isDraggingMainPhoto"
+      [class.disabled]="disabled"
+      (dragover)="onDragOver($event, 'main')"
+      (dragleave)="onDragLeave($event, 'main')"
+      (drop)="onDrop($event, 'main')"
+    >
+      @if (mainPhotoPreview) {
+        <div class="main-photo-preview">
+          <img
+            [src]="mainPhotoPreview"
+            alt="Main recipe photo preview"
+          />
+
+          <button
+            type="button"
+            class="remove-button"
+            [disabled]="disabled"
+            (click)="removeMainPhoto()"
+          >
+            Remove Photo
+          </button>
+        </div>
+      } @else {
+        <div class="drop-zone-content">
+          <span class="upload-icon" aria-hidden="true">📷</span>
+          <strong>Drag and drop your main photo here</strong>
+          <span>or select a file from your device</span>
+        </div>
+      }
+
+      <label
+        class="upload-button"
+        for="recipeMainPhoto"
+      >
+        {{ mainPhotoPreview ? 'Change Main Photo' : 'Choose Main Photo' }}
+      </label>
+
+      <input
+        id="recipeMainPhoto"
+        type="file"
+        accept="image/*"
+        [disabled]="disabled"
+        (change)="onMainPhotoSelected($event)"
+      />
+    </div>
+  </div>
+
+  <div class="media-section">
+    <div class="section-heading">
+      <h4>Additional Photos</h4>
+      <span class="media-label optional">Optional</span>
+    </div>
+
+    <p class="section-description">
+      Add more photos to show the ingredients, preparation process or
+      finished dish.
+    </p>
+
+    <div
+      class="drop-zone"
+      [class.dragging]="isDraggingAdditionalPhotos"
+      [class.disabled]="disabled"
+      (dragover)="onDragOver($event, 'additional')"
+      (dragleave)="onDragLeave($event, 'additional')"
+      (drop)="onDrop($event, 'additional')"
+    >
+      <div class="drop-zone-content">
+        <span class="upload-icon" aria-hidden="true">🖼️</span>
+        <strong>Drag and drop additional photos here</strong>
+        <span>You can select multiple photos at once.</span>
+      </div>
+
+      <label
+        class="upload-button"
+        for="recipeAdditionalPhotos"
+      >
+        Add Photos
+      </label>
+
+      <input
+        id="recipeAdditionalPhotos"
+        type="file"
+        accept="image/*"
+        multiple
+        [disabled]="disabled"
+        (change)="onAdditionalPhotosSelected($event)"
+      />
+    </div>
+
+    @if (additionalPhotoPreviews.length > 0) {
+      <div class="additional-photos">
+        @for (
+          preview of additionalPhotoPreviews;
+          track preview.url;
+          let index = $index
+        ) {
+          <div class="additional-photo-card">
+            <img
+              [src]="preview.url"
+              [alt]="'Additional recipe photo ' + (index + 1)"
+            />
+
+            <div class="photo-card-footer">
+              <span class="photo-name" [title]="preview.file.name">
+                {{ preview.file.name }}
+              </span>
+
+              <button
+                type="button"
+                class="remove-button"
+                [disabled]="disabled"
+                (click)="removeAdditionalPhoto(index)"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="media-section">
+    <div class="section-heading">
+      <h4>Recipe Video</h4>
+      <span class="media-label optional">Optional</span>
+    </div>
+
+    <p class="section-description">
+      Upload a video showing how to prepare the recipe, or provide a video link.
+    </p>
+
+    <div
+      class="drop-zone"
+      [class.dragging]="isDraggingVideo"
+      [class.disabled]="disabled"
+      (dragover)="onDragOver($event, 'video')"
+      (dragleave)="onDragLeave($event, 'video')"
+      (drop)="onDrop($event, 'video')"
+    >
+      @if (videoPreview) {
+        <div class="video-preview">
+          <video
+            [src]="videoPreview"
+            controls
+            preload="metadata"
+          ></video>
+
+          <p>{{ media.videoFile?.name }}</p>
+
+          <button
+            type="button"
+            class="remove-button"
+            [disabled]="disabled"
+            (click)="removeVideo()"
+          >
+            Remove Video
+          </button>
+        </div>
+      } @else {
+        <div class="drop-zone-content">
+          <span class="upload-icon" aria-hidden="true">🎬</span>
+          <strong>Drag and drop your video here</strong>
+          <span>or choose a video file from your device</span>
+        </div>
+      }
+
+      <label
+        class="upload-button"
+        for="recipeVideo"
+      >
+        {{ videoPreview ? 'Change Video' : 'Choose Video' }}
+      </label>
+
+      <input
+        id="recipeVideo"
+        type="file"
+        accept="video/*"
+        [disabled]="disabled"
+        (change)="onVideoSelected($event)"
+      />
+    </div>
+
+    <div class="video-url-section">
+      <label for="recipeVideoUrl">
+        Video URL
+      </label>
+
+      <input
+        id="recipeVideoUrl"
+        type="url"
+        [ngModel]="media.videoUrl"
+        (ngModelChange)="updateVideoUrl($event)"
+        [disabled]="disabled"
+        placeholder="https://www.youtube.com/watch?v=..."
+      />
+
+      <small>
+        You can provide a video link instead of uploading a video file.
+        Selecting a file will clear the link, and entering a link will
+        remove the selected video file.
+      </small>
+
+      @if (media.videoUrl.trim()) {
+        <div class="video-link-preview">
+          <span>Video link:</span>
+
+          <a
+            [href]="media.videoUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open Video
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+</section>

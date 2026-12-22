@@ -12,7 +12,8 @@ import {
   RecipeFormCatalogs,
   RecipeFormData,
   RecipeIngredientOption,
-  createEmptyRecipeForm
+  createEmptyRecipeForm,
+  createEmptyRecipeMedia
 } from '../../models/recipe-form.model';
 
 @Component({
@@ -210,10 +211,18 @@ export class CreateRecipeComponent implements OnInit {
     this.error = '';
     this.success = '';
 
-    const hasPhotos = this.formData.steps.some(step => step.photos.length > 0);
+    const hasUnsavedFiles =
+      this.formData.media.mainPhoto !== null ||
+      this.formData.media.additionalPhotos.length > 0 ||
+      this.formData.media.videoFile !== null ||
+      this.formData.steps.some(step => step.photos.length > 0);
 
     const draft: RecipeFormData = {
       ...this.formData,
+      media: {
+        ...createEmptyRecipeMedia(),
+        videoUrl: this.formData.media.videoUrl
+      },
       steps: this.formData.steps.map(step => ({
         ...step,
         photos: []
@@ -223,8 +232,8 @@ export class CreateRecipeComponent implements OnInit {
     try {
       localStorage.setItem(this.draftKey, JSON.stringify(draft));
 
-      this.success = hasPhotos
-        ? 'Draft saved locally. Selected photos are not stored and must be selected again.'
+      this.success = hasUnsavedFiles
+        ? 'Draft saved locally. Photos and uploaded video files are not stored. Please select them again when you return.'
         : 'Recipe draft saved locally. It has not been published.';
     } catch {
       this.error = 'Unable to save the recipe draft in this browser.';
@@ -252,7 +261,14 @@ export class CreateRecipeComponent implements OnInit {
               ...step,
               photos: []
             }))
-          : []
+          : [],
+        media: {
+          ...createEmptyRecipeMedia(),
+          videoUrl:
+            typeof parsed.media?.videoUrl === 'string'
+              ? parsed.media.videoUrl
+              : ''
+        }
       };
     } catch {
       this.formData = createEmptyRecipeForm();

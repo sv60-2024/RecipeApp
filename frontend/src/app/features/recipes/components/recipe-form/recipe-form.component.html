@@ -247,6 +247,14 @@
   </section>
 
   <section class="form-section">
+    <app-recipe-media
+      [media]="formData.media"
+      [disabled]="disabled"
+      (mediaChange)="onMediaChange($event)"
+    ></app-recipe-media>
+  </section>
+
+  <section class="form-section">
     <h2>Recipe Origin</h2>
 
     <div class="form-grid">
