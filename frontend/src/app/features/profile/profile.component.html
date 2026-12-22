@@ -25,7 +25,17 @@
 
         <p>
           <strong>Published recipes:</strong>
-          {{ profile.publishedRecipeCount }}
+          @if (recipes$ | async; as recipeCountState) {
+            @if (recipeCountState.loading) {
+              ...
+            } @else if (recipeCountState.error) {
+              —
+            } @else {
+              {{ recipeCountState.recipes.length }}
+            }
+          } @else {
+            ...
+          }
         </p>
 
         @if (profile.bio) {
@@ -42,9 +52,13 @@
             Change Password
           </a>
 
-          <a routerLink="/recipes/create" class="change-password-link"> + Create Recipe </a>
+          <a routerLink="/recipes/create" class="change-password-link">
+            + Create Recipe
+          </a>
 
-          <a routerLink="/recipes/mine" class="change-password-link"> My Recipes </a>
+          <a routerLink="/recipes/mine" class="change-password-link">
+            My Recipes
+          </a>
         }
       } @else {
         <div class="edit-form">
