@@ -14,6 +14,10 @@ public class RecipeSummaryResponse {
     private Instant publishedAt;
     private List<IngredientAmountResponse> ingredients;
 
+    private Long originalRecipeId;
+    private String originalRecipeName;
+    private String modificationExplanation;
+
     public RecipeSummaryResponse() {
     }
 
@@ -99,5 +103,29 @@ public class RecipeSummaryResponse {
 
     public void setIngredients(List<IngredientAmountResponse> ingredients) {
         this.ingredients = ingredients;
+    }
+
+    public Long getOriginalRecipeId() {
+        return originalRecipeId;
+    }
+
+    public void setOriginalRecipeId(Long originalRecipeId) {
+        this.originalRecipeId = originalRecipeId;
+    }
+
+    public String getOriginalRecipeName() {
+        return originalRecipeName;
+    }
+
+    public void setOriginalRecipeName(String originalRecipeName) {
+        this.originalRecipeName = originalRecipeName;
+    }
+
+    public String getModificationExplanation() {
+        return modificationExplanation;
+    }
+
+    public void setModificationExplanation(String modificationExplanation) {
+        this.modificationExplanation = modificationExplanation;
     }
 }

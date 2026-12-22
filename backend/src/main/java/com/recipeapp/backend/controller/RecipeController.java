@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/recipes")
 public class RecipeController {
@@ -34,6 +36,26 @@ public class RecipeController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @GetMapping("/author/{username}")
+    public ResponseEntity<List<RecipeSummaryResponse>> getRecipesByAuthor(
+            @PathVariable String username
+    ) {
+        List<RecipeSummaryResponse> recipes =
+                recipeService.getRecipesByAuthor(username);
+
+        return ResponseEntity.ok(recipes);
+    }
+
+    @GetMapping("/{id}/modifications")
+    public ResponseEntity<List<RecipeSummaryResponse>> getRecipeModifications(
+            @PathVariable Long id
+    ) {
+        List<RecipeSummaryResponse> modifications =
+                recipeService.getRecipeModifications(id);
+
+        return ResponseEntity.ok(modifications);
     }
 
     @GetMapping("/{id}")
