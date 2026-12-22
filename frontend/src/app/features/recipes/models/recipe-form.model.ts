@@ -19,6 +19,13 @@ export interface RecipeIngredientInput {
   unit: string;
 }
 
+export interface RecipeMediaInput {
+  mainPhoto: File | null;
+  additionalPhotos: File[];
+  videoFile: File | null;
+  videoUrl: string;
+}
+
 export interface RecipeFormData {
   title: string;
   description: string;
@@ -33,6 +40,7 @@ export interface RecipeFormData {
   originCity: string;
   ingredients: RecipeIngredientInput[];
   steps: RecipeStep[];
+  media: RecipeMediaInput;
 }
 
 export interface RecipeFormCatalogs {
@@ -40,6 +48,15 @@ export interface RecipeFormCatalogs {
   dishTypes: RecipeCategoryOption[];
   dietTypes: RecipeCategoryOption[];
   ingredients: RecipeIngredientOption[];
+}
+
+export function createEmptyRecipeMedia(): RecipeMediaInput {
+  return {
+    mainPhoto: null,
+    additionalPhotos: [],
+    videoFile: null,
+    videoUrl: ''
+  };
 }
 
 export function createEmptyRecipeForm(): RecipeFormData {
@@ -56,6 +73,7 @@ export function createEmptyRecipeForm(): RecipeFormData {
     originRegion: '',
     originCity: '',
     ingredients: [],
-    steps: []
+    steps: [],
+    media: createEmptyRecipeMedia()
   };
 }

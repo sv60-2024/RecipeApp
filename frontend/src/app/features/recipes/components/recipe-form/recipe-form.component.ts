@@ -9,6 +9,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { RecipeStepsComponent } from '../../../../shared/components/recipe-steps/recipe-steps.component';
+import { RecipeMediaComponent } from '../recipe-media/recipe-media.component';
 
 import {
   RecipeStep,
@@ -22,6 +23,7 @@ import {
   RecipeFormData,
   RecipeIngredientInput,
   RecipeIngredientOption,
+  RecipeMediaInput,
   createEmptyRecipeForm
 } from '../../models/recipe-form.model';
 
@@ -31,7 +33,8 @@ import {
   imports: [
     CommonModule,
     FormsModule,
-    RecipeStepsComponent
+    RecipeStepsComponent,
+    RecipeMediaComponent
   ],
   templateUrl: './recipe-form.component.html',
   styleUrl: './recipe-form.component.css'
@@ -75,6 +78,10 @@ export class RecipeFormComponent {
 
   onStepsChange(steps: RecipeStep[]): void {
     this.updateField('steps', steps);
+  }
+
+  onMediaChange(media: RecipeMediaInput): void {
+    this.updateField('media', media);
   }
 
   addIngredient(): void {
@@ -261,10 +268,8 @@ export class RecipeFormComponent {
     }
 
     if (this.mode === 'edit') {
-      return (
-        form.steps.every(
-          (step: RecipeStep): boolean => this.isStepValid(step)
-        )
+      return form.steps.every(
+        (step: RecipeStep): boolean => this.isStepValid(step)
       );
     }
 
