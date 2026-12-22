@@ -1,6 +1,7 @@
 package com.recipeapp.backend.dto;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 public class RecipeSummaryResponse {
@@ -13,6 +14,8 @@ public class RecipeSummaryResponse {
     private int servings;
     private Instant publishedAt;
     private List<IngredientAmountResponse> ingredients;
+
+    private List<RecipeStepResponse> steps = new ArrayList<>();
 
     private Long originalRecipeId;
     private String originalRecipeName;
@@ -103,6 +106,14 @@ public class RecipeSummaryResponse {
 
     public void setIngredients(List<IngredientAmountResponse> ingredients) {
         this.ingredients = ingredients;
+    }
+
+    public List<RecipeStepResponse> getSteps() {
+        return steps;
+    }
+
+    public void setSteps(List<RecipeStepResponse> steps) {
+        this.steps = steps == null ? new ArrayList<>() : steps;
     }
 
     public Long getOriginalRecipeId() {

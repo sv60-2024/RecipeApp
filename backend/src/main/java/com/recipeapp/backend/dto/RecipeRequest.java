@@ -29,6 +29,9 @@ public class RecipeRequest {
     @NotEmpty
     private List<RecipeIngredientRequest> ingredients = new ArrayList<>();
 
+    @Valid
+    private List<RecipeStepRequest> steps = new ArrayList<>();
+
     private Long originalRecipeId;
 
     @Size(max = 2000)
@@ -75,6 +78,14 @@ public class RecipeRequest {
 
     public void setIngredients(List<RecipeIngredientRequest> ingredients) {
         this.ingredients = ingredients;
+    }
+
+    public List<RecipeStepRequest> getSteps() {
+        return steps;
+    }
+
+    public void setSteps(List<RecipeStepRequest> steps) {
+        this.steps = steps;
     }
 
     public Long getOriginalRecipeId() {

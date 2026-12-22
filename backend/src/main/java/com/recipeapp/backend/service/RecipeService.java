@@ -3,10 +3,13 @@ package com.recipeapp.backend.service;
 import com.recipeapp.backend.domain.Ingredient;
 import com.recipeapp.backend.domain.Recipe;
 import com.recipeapp.backend.domain.RecipeIngredient;
+import com.recipeapp.backend.domain.RecipeStep;
 import com.recipeapp.backend.domain.User;
 import com.recipeapp.backend.dto.IngredientAmountResponse;
 import com.recipeapp.backend.dto.RecipeIngredientRequest;
 import com.recipeapp.backend.dto.RecipeRequest;
+import com.recipeapp.backend.dto.RecipeStepRequest;
+import com.recipeapp.backend.dto.RecipeStepResponse;
 import com.recipeapp.backend.dto.RecipeSummaryResponse;
 import com.recipeapp.backend.repository.FavoriteRecipeRepository;
 import com.recipeapp.backend.repository.IngredientRepository;
@@ -20,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -32,19 +36,22 @@ public class RecipeService {
     private final UserRepository userRepository;
     private final FavoriteRecipeRepository favoriteRecipeRepository;
     private final RecipeRatingRepository recipeRatingRepository;
+    private final RecipePhotoService recipePhotoService;
 
     public RecipeService(
             RecipeRepository recipeRepository,
             IngredientRepository ingredientRepository,
             UserRepository userRepository,
             FavoriteRecipeRepository favoriteRecipeRepository,
-            RecipeRatingRepository recipeRatingRepository
+            RecipeRatingRepository recipeRatingRepository,
+            RecipePhotoService recipePhotoService
     ) {
         this.recipeRepository = recipeRepository;
         this.ingredientRepository = ingredientRepository;
         this.userRepository = userRepository;
         this.favoriteRecipeRepository = favoriteRecipeRepository;
         this.recipeRatingRepository = recipeRatingRepository;
+        this.recipePhotoService = recipePhotoService;
     }
 
     @Transactional
@@ -95,6 +102,8 @@ public class RecipeService {
             );
         }
 
+        validateSteps(request.getSteps());
+
         Recipe recipe = new Recipe(
                 request.getName().trim(),
                 request.getDescription().trim(),
@@ -134,6 +143,18 @@ public class RecipeService {
                     item.getQuantity(),
                     item.getUnit()
             );
+        }
+
+        if (request.getSteps() != null) {
+            for (RecipeStepRequest step : request.getSteps()) {
+                recipe.addStep(
+                        step.getStepOrder(),
+                        step.getTitle().trim(),
+                        step.getDescription().trim(),
+                        step.getPreparationType(),
+                        step.getDurationMinutes()
+                );
+            }
         }
 
         Recipe savedRecipe = recipeRepository.save(recipe);
@@ -236,6 +257,8 @@ public class RecipeService {
             );
         }
 
+        validateSteps(request.getSteps());
+
         Set<Long> ingredientIds = new HashSet<>();
 
         for (RecipeIngredientRequest item : request.getIngredients()) {
@@ -283,6 +306,24 @@ public class RecipeService {
             );
         }
 
+        if (request.getSteps() != null) {
+            recipePhotoService.deletePhotosForSteps(id);
+
+            recipe.clearSteps();
+
+            recipeRepository.flush();
+
+            for (RecipeStepRequest step : request.getSteps()) {
+                recipe.addStep(
+                        step.getStepOrder(),
+                        step.getTitle().trim(),
+                        step.getDescription().trim(),
+                        step.getPreparationType(),
+                        step.getDurationMinutes()
+                );
+            }
+        }
+
         Recipe savedRecipe = recipeRepository.save(recipe);
 
         return toResponse(savedRecipe);
@@ -310,11 +351,96 @@ public class RecipeService {
             );
         }
 
+        recipePhotoService.deletePhotosForRecipe(id);
+
         favoriteRecipeRepository.deleteAllByRecipeId(id);
 
         recipeRatingRepository.deleteAllByRecipeId(id);
 
         recipeRepository.delete(recipe);
+    }
+
+    private void validateSteps(List<RecipeStepRequest> steps) {
+        if (steps == null) {
+            return;
+        }
+
+        Set<Integer> stepOrders = new HashSet<>();
+
+        for (RecipeStepRequest step : steps) {
+            if (step == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Recipe step cannot be null"
+                );
+            }
+
+            if (step.getStepOrder() == null || step.getStepOrder() < 1) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Step order must be a positive number"
+                );
+            }
+
+            if (!stepOrders.add(step.getStepOrder())) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Duplicate step order in recipe"
+                );
+            }
+
+            if (step.getTitle() == null
+                    || step.getTitle().isBlank()
+                    || step.getTitle().length() > 255) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Step title must contain between 1 and 255 characters"
+                );
+            }
+
+            if (step.getDescription() == null
+                    || step.getDescription().isBlank()
+                    || step.getDescription().length() > 2000) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Step description must contain between 1 and 2000 characters"
+                );
+            }
+
+            if (step.getPreparationType() == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Preparation type is required"
+                );
+            }
+
+            Integer duration = step.getDurationMinutes();
+
+            if (step.getPreparationType().requiresDuration()
+                    && (duration == null || duration < 1)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Duration is required for preparation type "
+                                + step.getPreparationType()
+                );
+            }
+
+            if (duration != null && duration < 1) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Step duration must be greater than zero"
+                );
+            }
+        }
+
+        for (int order = 1; order <= steps.size(); order++) {
+            if (!stepOrders.contains(order)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Step orders must be consecutive starting from 1"
+                );
+            }
+        }
     }
 
     private RecipeSummaryResponse toResponse(Recipe recipe) {
@@ -335,6 +461,14 @@ public class RecipeService {
                 ingredients
         );
 
+        List<RecipeStepResponse> steps = recipe.getSteps()
+                .stream()
+                .sorted(Comparator.comparingInt(RecipeStep::getStepOrder))
+                .map(this::toStepResponse)
+                .toList();
+
+        response.setSteps(steps);
+
         if (recipe.getOriginalRecipe() != null) {
             response.setOriginalRecipeId(
                     recipe.getOriginalRecipe().getId()
@@ -350,6 +484,17 @@ public class RecipeService {
         }
 
         return response;
+    }
+
+    private RecipeStepResponse toStepResponse(RecipeStep step) {
+        return new RecipeStepResponse(
+                step.getId(),
+                step.getStepOrder(),
+                step.getTitle(),
+                step.getDescription(),
+                step.getPreparationType(),
+                step.getDurationMinutes()
+        );
     }
 
     private IngredientAmountResponse toIngredientResponse(
