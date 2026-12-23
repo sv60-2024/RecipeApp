@@ -1,8 +1,10 @@
 package com.recipeapp.backend.repository;
 
 import com.recipeapp.backend.domain.Recipe;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -21,6 +23,9 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
     List<Recipe> findAllByAuthorUsername(@Param("username") String username);
 
     Optional<Recipe> findByAuthor_UsernameAndName(String username, String name);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Recipe> findForUpdateById(Long id);
 
     @EntityGraph(attributePaths = {
             "author",
