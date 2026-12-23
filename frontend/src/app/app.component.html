@@ -38,6 +38,15 @@
           Proposals
         </a>
 
+        <a routerLink="/notifications" routerLinkActive="active" ariaCurrentWhenActive="page">
+          Notifications
+          @if (notifications.unreadCount() > 0) {
+            <span class="unread-badge" [attr.aria-label]="notifications.unreadCount() + ' unread'">
+              {{ notifications.unreadCount() }}
+            </span>
+          }
+        </a>
+
         <a
           routerLink="/profile"
           routerLinkActive="active"
