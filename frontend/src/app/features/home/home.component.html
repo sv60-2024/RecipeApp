@@ -161,6 +161,13 @@
                   </ul>
                 }
                 @if (isSignedIn) {
+                  <button type="button" class="rate-recipe" (click)="toggleRating(item.recipe.id)"
+                          [attr.aria-expanded]="ratingRecipeId === item.recipe.id">
+                    {{ ratingRecipeId === item.recipe.id ? 'Close ratings' : 'Rate recipe' }}
+                  </button>
+                  @if (ratingRecipeId === item.recipe.id) {
+                    <app-recipe-ratings [recipeId]="item.recipe.id"></app-recipe-ratings>
+                  }
                   <a routerLink="/reports"
                      [queryParams]="{ targetType: 'RECIPE', targetId: item.recipe.id, title: item.recipe.name }"
                      [attr.aria-label]="'Report recipe ' + item.recipe.name">

@@ -1,0 +1,37 @@
+<section class="recipe-ratings" aria-label="Recipe ratings">
+  @if (loading) {
+    <p role="status">Loading ratings...</p>
+  } @else if (summary; as rating) {
+    <p>
+      @if (rating.ratingCount > 0) {
+        <strong>{{ rating.averageRating | number: '1.1-2' }} / 5</strong>
+        ({{ rating.ratingCount }} {{ rating.ratingCount === 1 ? 'rating' : 'ratings' }})
+      } @else {
+        No ratings yet (0 ratings)
+      }
+    </p>
+  }
+  <div class="stars" role="group" aria-label="Your rating">
+    @for (star of stars; track star) {
+      <button type="button" class="star" [class.selected]="star <= selected"
+              [attr.aria-label]="star + (star === 1 ? ' star' : ' stars')"
+              [attr.aria-pressed]="star === selected" [disabled]="loading || saving"
+              (click)="selected = star">
+        {{ star <= selected ? '★' : '☆' }}
+      </button>
+    }
+  </div>
+  <button type="button" class="save-rating" (click)="save()"
+          [disabled]="!summary || loading || saving || selected === 0 || selected === summary.userRating">
+    {{ saving ? 'Saving...' : (summary?.userRating != null ? 'Update rating' : 'Submit rating') }}
+  </button>
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+    @if (!summary) {
+      <button type="button" (click)="load()">Try again</button>
+    }
+  }
+  @if (message) {
+    <p role="status">{{ message }}</p>
+  }
+</section>
