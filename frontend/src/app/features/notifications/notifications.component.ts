@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { NotificationSocketService } from '../../core/services/notification-socket.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { AppNotification } from '../../shared/models/notification.model';
 
@@ -14,6 +15,7 @@ import { AppNotification } from '../../shared/models/notification.model';
 })
 export class NotificationsComponent {
   private readonly notificationService = inject(NotificationService);
+  private readonly socket = inject(NotificationSocketService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -26,6 +28,13 @@ export class NotificationsComponent {
 
   constructor() {
     this.load();
+
+    // Novo obaveštenje stiže preko WebSocketa i odmah se dodaje na vrh liste.
+    this.socket.incoming$.pipe(takeUntilDestroyed()).subscribe((notification) => {
+      this.notifications.update((items) =>
+        items.some((item) => item.id === notification.id) ? items : [notification, ...items],
+      );
+    });
   }
 
   load(): void {
