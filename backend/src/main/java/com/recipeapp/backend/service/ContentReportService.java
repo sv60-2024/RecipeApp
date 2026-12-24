@@ -2,6 +2,7 @@ package com.recipeapp.backend.service;
 
 import com.recipeapp.backend.domain.ContentReport;
 import com.recipeapp.backend.domain.ContentReport.Status;
+import com.recipeapp.backend.domain.NotificationType;
 import com.recipeapp.backend.dto.ContentReportDecisionRequest;
 import com.recipeapp.backend.dto.ContentReportResponse;
 import com.recipeapp.backend.dto.CreateContentReportRequest;
@@ -26,18 +27,20 @@ public class ContentReportService {
     private final RecipePhotoRepository photos;
     private final RecipeService recipeService;
     private final RecipePhotoService recipePhotoService;
+    private final NotificationService notificationService;
     private final Clock clock;
 
     public ContentReportService(ContentReportRepository reports, UserRepository users,
                                 RecipeRepository recipes, RecipePhotoRepository photos,
                                 RecipeService recipeService, RecipePhotoService recipePhotoService,
-                                Clock clock) {
+                                NotificationService notificationService, Clock clock) {
         this.reports = reports;
         this.users = users;
         this.recipes = recipes;
         this.photos = photos;
         this.recipeService = recipeService;
         this.recipePhotoService = recipePhotoService;
+        this.notificationService = notificationService;
         this.clock = clock;
     }
 
@@ -59,7 +62,15 @@ public class ContentReportService {
         };
         var report = new ContentReport(request.targetType(), request.targetId(), title,
                 reporter, request.reason().strip(), clock.instant());
-        return ContentReportResponse.from(reports.save(report));
+        ContentReport saved = reports.save(report);
+
+        notificationService.notifyAdmins(
+                NotificationType.CONTENT_REPORT_CREATED,
+                "Korisnik " + username + " je prijavio " + targetLabel(saved) + ".",
+                "/admin/reports"
+        );
+
+        return ContentReportResponse.from(saved);
     }
 
     public List<ContentReportResponse> listOwn(String username) {
@@ -109,7 +120,34 @@ public class ContentReportService {
                 report.reject(request.reason().strip());
             }
         }
+
+        notificationService.notifyUser(
+                report.getReporter(),
+                NotificationType.CONTENT_REPORT_DECIDED,
+                decisionMessage(report, removeContent),
+                "/reports"
+        );
+
         return ContentReportResponse.from(report);
+    }
+
+    // Npr. recept „Palačinke” ili fotografiju recepta „Palačinke”.
+    private String targetLabel(ContentReport report) {
+        String kind = switch (report.getTargetType()) {
+            case RECIPE -> "recept";
+            case PHOTO -> "fotografiju recepta";
+            case COMMENT -> "komentar na receptu";
+        };
+        return kind + " „" + report.getTargetTitle() + "”";
+    }
+
+    private String decisionMessage(ContentReport report, boolean contentRemoved) {
+        String target = targetLabel(report);
+        if (report.getStatus() == Status.REJECTED) {
+            return "Vaša prijava za " + target + " je odbijena. Razlog: " + report.getRejectionReason();
+        }
+        return "Vaša prijava za " + target + " je prihvaćena"
+                + (contentRemoved ? " i sadržaj je uklonjen." : ".");
     }
 
     private void requireNew(ContentReport report) {

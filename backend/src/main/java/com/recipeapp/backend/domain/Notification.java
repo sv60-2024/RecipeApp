@@ -71,4 +71,9 @@ public class Notification {
     public boolean isRead() {
         return read;
     }
+
+    // Korisnik može obaveštenje označiti kao pročitano, ali i vratiti na nepročitano.
+    public void markRead(boolean read) {
+        this.read = read;
+    }
 }

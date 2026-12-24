@@ -101,6 +101,9 @@ public class SecurityConfig {
                                 "/api/home/latest"
                         ).permitAll()
 
+                        // WebSocket: token se proverava pri STOMP CONNECT (JwtChannelInterceptor).
+                        .requestMatchers("/ws").permitAll()
+
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated()
