@@ -27,6 +27,9 @@ public class NotificationService {
     // Klijent prati /user/queue/notifications; Spring dodaje /user/{korisnik} sam.
     private static final String USER_DESTINATION = "/queue/notifications";
 
+    // Najviše znakova u poruci (kolona "message" u tabeli notifications).
+    private static final int MAX_MESSAGE_LENGTH = 500;
+
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
     private final SimpMessagingTemplate messagingTemplate;
@@ -46,7 +49,7 @@ public class NotificationService {
     @Transactional
     public void notifyUser(User recipient, NotificationType type, String message, String link) {
         Notification notification = notificationRepository.save(
-                new Notification(recipient, type, message, link, Instant.now())
+                new Notification(recipient, type, shorten(message), link, Instant.now())
         );
 
         sendAfterCommit(recipient.getUsername(), NotificationResponse.from(notification));
@@ -90,6 +93,14 @@ public class NotificationService {
     @Transactional
     public int markAllRead(String username) {
         return notificationRepository.markAllRead(username);
+    }
+
+    // Dugačak tekst (npr. razlog odbijanja prijave) skraćuje se da stane u bazu.
+    private String shorten(String message) {
+        if (message.length() <= MAX_MESSAGE_LENGTH) {
+            return message;
+        }
+        return message.substring(0, MAX_MESSAGE_LENGTH - 1) + "…";
     }
 
     // ---------- Isporuka u realnom vremenu ----------
