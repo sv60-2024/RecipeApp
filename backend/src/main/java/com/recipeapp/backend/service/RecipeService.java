@@ -359,6 +359,16 @@ public class RecipeService {
             );
         }
 
+        removeRecipe(recipe);
+    }
+
+    @Transactional
+    public void removeReportedRecipe(Long id) {
+        recipeRepository.findForUpdateById(id).ifPresent(this::removeRecipe);
+    }
+
+    private void removeRecipe(Recipe recipe) {
+        Long id = recipe.getId();
         if (recipeRepository.existsByOriginalRecipe_Id(id)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,

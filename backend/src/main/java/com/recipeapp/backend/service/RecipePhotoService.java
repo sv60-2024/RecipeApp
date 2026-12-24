@@ -195,6 +195,12 @@ public class RecipePhotoService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
+    public void removeReportedPhoto(Long photoId) {
+        recipePhotoRepository.findForUpdateById(photoId)
+                .ifPresent(photo -> deletePhotos(List.of(photo)));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
     public void deletePhotosForSteps(Long recipeId) {
         List<RecipePhoto> photos =
                 recipePhotoRepository.findByRecipeId(recipeId)
