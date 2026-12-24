@@ -39,6 +39,7 @@ export class Home {
   private readonly view$ = new BehaviorSubject<RecipeView>('popular');
 
   protected selectedView: RecipeView = 'popular';
+  protected ratingRecipeId: number | null = null;
 
   protected get isSignedIn(): boolean {
     return !!this.session.token;
@@ -134,7 +135,12 @@ export class Home {
     }
 
     this.selectedView = view;
+    this.ratingRecipeId = null;
     this.view$.next(view);
+  }
+
+  protected toggleRating(recipeId: number): void {
+    this.ratingRecipeId = this.ratingRecipeId === recipeId ? null : recipeId;
   }
 
   protected retry(): void {

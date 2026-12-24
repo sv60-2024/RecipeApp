@@ -413,6 +413,17 @@ h4 {
   text-align: center;
 }
 
+.rate-recipe {
+  align-self: flex-start;
+  padding: 7px 12px;
+  border: 1px solid #b7d4bf;
+  border-radius: 8px;
+  background: white;
+  color: var(--primary-dark, #276d3d);
+  font: inherit;
+  cursor: pointer;
+}
+
 #home-recipes [role="alert"] {
   padding: 14px 18px;
   margin: 18px 0;

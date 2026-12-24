@@ -1,0 +1,39 @@
+.recipe-ratings {
+  margin-top: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #d9e3da;
+}
+
+.stars {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.star {
+  border: 0;
+  background: none;
+  color: #765400;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.star.selected {
+  color: #b57900;
+}
+
+.save-rating {
+  padding: 8px 12px;
+  background: var(--primary, #36824c);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
