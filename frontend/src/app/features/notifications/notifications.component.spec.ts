@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 
+import { NotificationSocketService } from '../../core/services/notification-socket.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { AppNotification } from '../../shared/models/notification.model';
 import { NotificationsComponent } from './notifications.component';
@@ -25,6 +26,7 @@ describe('NotificationsComponent', () => {
     unreadCount: { set: vi.fn() },
   };
   const navigateByUrl = vi.fn();
+  const incoming = new Subject<AppNotification>();
 
   const page = () => fixture.nativeElement as HTMLElement;
 
@@ -39,6 +41,7 @@ describe('NotificationsComponent', () => {
       providers: [
         { provide: NotificationService, useValue: service },
         { provide: Router, useValue: { navigateByUrl } },
+        { provide: NotificationSocketService, useValue: { incoming$: incoming.asObservable() } },
       ],
     });
     fixture = TestBed.createComponent(NotificationsComponent);
@@ -82,5 +85,14 @@ describe('NotificationsComponent', () => {
 
     expect(page().querySelectorAll('li.unread').length).toBe(0);
     expect(service.unreadCount.set).toHaveBeenLastCalledWith(0);
+  });
+
+  it('should put a notification that arrives in real time at the top', async () => {
+    incoming.next(notification(3, { message: 'Just arrived' }));
+    await fixture.whenStable();
+
+    const items = page().querySelectorAll('li');
+    expect(items.length).toBe(3);
+    expect(items[0].textContent).toContain('Just arrived');
   });
 });

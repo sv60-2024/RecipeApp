@@ -200,3 +200,56 @@
   background: #ffffff;
   color: var(--primary-dark);
 }
+
+/* Kratko upozorenje o novom obaveštenju (gore desno) */
+
+.notification-alert {
+  position: fixed;
+  top: 88px;
+  right: 24px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(420px, calc(100vw - 48px));
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(32, 68, 43, 0.16);
+  color: var(--text-main, #26382e);
+  font-size: 14px;
+}
+
+.notification-alert-message {
+  flex: 1;
+}
+
+.notification-alert-open,
+.notification-alert-close {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.notification-alert-open {
+  padding: 7px 12px;
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.notification-alert-open:hover {
+  background: var(--primary-dark);
+}
+
+.notification-alert-close {
+  padding: 2px 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 20px;
+  line-height: 1;
+}

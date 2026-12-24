@@ -102,3 +102,15 @@
 <main class="app-main">
   <router-outlet></router-outlet>
 </main>
+
+@if (realtime.alert(); as alert) {
+  <div class="notification-alert" role="status">
+    <span class="notification-alert-message">{{ alert.message }}</span>
+    @if (alert.link) {
+      <button type="button" class="notification-alert-open" (click)="openAlert(alert)">Open</button>
+    }
+    <button type="button" class="notification-alert-close" aria-label="Close" (click)="realtime.dismiss()">
+      ×
+    </button>
+  </div>
+}
