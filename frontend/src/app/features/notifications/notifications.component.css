@@ -1,0 +1,106 @@
+.notifications {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+button {
+  font: inherit;
+  min-height: 42px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #9daf9f;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #243b2c;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.notification-list {
+  list-style: none;
+  padding: 0;
+}
+
+.notification-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid #cedbd2;
+}
+
+.notification-list li.unread {
+  background: #f1f8f3;
+}
+
+.open {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.6rem;
+  min-width: 0;
+  padding: 0.85rem 0.6rem;
+  border: none;
+  background: transparent;
+  text-align: left;
+}
+
+.open .message {
+  grid-column: 2;
+  color: #47594e;
+}
+
+.open .date {
+  grid-column: 2;
+  font-size: 0.85rem;
+  color: #607168;
+}
+
+.unread .message {
+  font-weight: 700;
+  color: #243b2c;
+}
+
+.dot {
+  grid-row: 1;
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #36824c;
+}
+
+.toggle {
+  flex-shrink: 0;
+  margin-right: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.empty {
+  padding: 0.85rem 0;
+  color: #607168;
+}
+
+.field-error {
+  color: #9d2424;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

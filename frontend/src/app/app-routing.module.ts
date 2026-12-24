@@ -97,6 +97,16 @@ const routes: Routes = [
         .then(m => m.ProposalsComponent)
   },
   {
+    path: 'notifications',
+    canActivate: [
+      () => !!inject(HomeSessionService).token ||
+        inject(Router).createUrlTree(['/login'])
+    ],
+    loadComponent: () =>
+      import('./features/notifications/notifications.component')
+        .then(m => m.NotificationsComponent)
+  },
+  {
     path: 'admin',
     canMatch: [adminGuard],
     loadChildren: () =>

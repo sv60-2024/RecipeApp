@@ -178,3 +178,25 @@
     padding: 24px 16px 36px;
   }
 }
+
+/* Broj nepročitanih obaveštenja */
+
+.unread-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0 6px;
+  background: #36824c;
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-nav a.active .unread-badge {
+  background: #ffffff;
+  color: var(--primary-dark);
+}

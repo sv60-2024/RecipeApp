@@ -1,0 +1,39 @@
+<section class="notifications">
+  <div class="heading">
+    <h1>Notifications</h1>
+    <button type="button" (click)="markAllRead()" [disabled]="unread() === 0">
+      Mark all as read
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="field-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p role="status">Loading notifications…</p>
+  } @else if (loadFailed()) {
+    <p role="alert">Notifications could not be loaded.</p>
+    <button type="button" (click)="load()">Try again</button>
+  } @else {
+    <ul class="notification-list">
+      @for (notification of notifications(); track notification.id) {
+        <li [class.unread]="!notification.read">
+          <button type="button" class="open" (click)="open(notification)">
+            @if (!notification.read) {
+              <span class="dot" aria-hidden="true"></span>
+              <span class="visually-hidden">Unread:</span>
+            }
+            <span class="message">{{ notification.message }}</span>
+            <span class="date">{{ notification.createdAt | date: 'd.M.yyyy. HH:mm' }}</span>
+          </button>
+          <button type="button" class="toggle" (click)="toggleRead(notification)">
+            {{ notification.read ? 'Mark as unread' : 'Mark as read' }}
+          </button>
+        </li>
+      } @empty {
+        <li class="empty">You have no notifications.</li>
+      }
+    </ul>
+  }
+</section>
