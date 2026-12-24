@@ -120,6 +120,12 @@ export interface RecipePhotoResponse {
   url: string;
 }
 
+export interface RecipeRatingSummary {
+  averageRating: number | null;
+  ratingCount: number;
+  userRating: number | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -140,6 +146,18 @@ export class RecipeService {
           : {}
       }
     );
+  }
+
+  getRecipeRating(recipeId: number) {
+    return this.http.get<RecipeRatingSummary>(`${this.api}/recipes/${recipeId}/rating`, {
+      headers: this.session.headers()
+    });
+  }
+
+  saveRecipeRating(recipeId: number, value: number) {
+    return this.http.put<RecipeRatingSummary>(`${this.api}/recipes/${recipeId}/rating`, { value }, {
+      headers: this.session.headers()
+    });
   }
 
   getCatalog(kind: string) {
